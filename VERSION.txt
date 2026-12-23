@@ -1,1 +1,1 @@
-# caniollama v0.1.5
+# caniollama v0.1.6

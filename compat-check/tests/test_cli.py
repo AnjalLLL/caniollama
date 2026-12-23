@@ -1,3 +1,7 @@
+import json
+
+import pytest
+import respx
 from typer.testing import CliRunner
 
 from compat_check.cli import app
@@ -21,3 +25,57 @@ def test_version_flag_matches_version_command():
 def test_check_fails_cleanly_when_ollama_unreachable():
     result = runner.invoke(app, ["check", "--ollama-url", "http://127.0.0.1:1"])
     assert result.exit_code == 1
+
+
+OLLAMA_URL = "http://ollama.test"
+REGISTRY_URL = "http://registry.test"
+MODELS = ["llama3.2:latest", "qwen2.5:latest"]
+
+
+def mock_ollama(router, models):
+    router.get(f"{OLLAMA_URL}/api/version").respond(json={"version": "0.6.2"})
+    router.get(f"{OLLAMA_URL}/api/tags").respond(
+        json={"models": [{"name": model} for model in models]}
+    )
+    return router.post(f"{OLLAMA_URL}/api/chat").respond(
+        json={"message": {"role": "assistant", "content": ""}}
+    )
+
+
+@pytest.mark.parametrize(
+    ("flags", "answers", "response", "submitted", "message"),
+    [
+        (["--no-submit"], "", 201, [], "Not submitted."),
+        (["--submit"], "", 201, MODELS, "Submitted."),
+        ([], "y\ny\n", 201, MODELS, "Submitted."),
+        ([], "\n\n", 201, [], "Not submitted."),
+        (["--submit"], "", 503, MODELS, "Submission failed"),
+    ],
+)
+def test_check_submission_consent(flags, answers, response, submitted, message):
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        registry = router.post(f"{REGISTRY_URL}/submissions").respond(response)
+        result = runner.invoke(
+            app,
+            ["check", "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL, *flags],
+            input=answers,
+        )
+
+    assert result.exit_code == 0, result.output
+    assert message in result.output
+    assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == submitted
+
+
+def test_check_exits_cleanly_with_no_pulled_models():
+    with respx.mock(assert_all_called=False) as router:
+        chat = mock_ollama(router, [])
+        registry = router.post(f"{REGISTRY_URL}/submissions").respond(201)
+        result = runner.invoke(
+            app, ["check", "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL, "--submit"]
+        )
+
+    assert result.exit_code == 0, result.output
+    assert "No locally pulled models found" in result.output
+    assert not chat.called
+    assert not registry.called

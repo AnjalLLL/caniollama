@@ -1,6 +1,6 @@
 [project]
 name = "compat-registry"
-version = "0.1.4"
+version = "0.1.5"
 description = "Public, open registry of local-model tool-calling compatibility results"
 readme = "README.md"
 license = { text = "MIT" }

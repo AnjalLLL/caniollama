@@ -4,8 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.5] - 2026-12-23
 ### Changed
 - Registry: `X-Forwarded-For` is ignored unless `COMPAT_REGISTRY_TRUST_FORWARDED_FOR=true`. Self-hosters behind a reverse proxy should set it (already set for Vercel and `deploy/docker-compose.yml`).
+- Registry container image now uses Python 3.13.
 ### Fixed
 - Registry: submission timestamps without a timezone are treated as UTC.
 - Registry: `case_results` is limited to 50 cases with IDs of up to 100 characters.
@@ -32,7 +35,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/AnjalLLL/caniollama/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/AnjalLLL/caniollama/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/AnjalLLL/caniollama/compare/v0.1.0...v0.1.3
 [0.1.0]: https://github.com/AnjalLLL/caniollama/releases/tag/v0.1.0

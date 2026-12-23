@@ -1,5 +1,7 @@
 from datetime import UTC, datetime
 
+import pytest
+
 from compat_registry.aggregation import build_model_list, build_model_summary, build_stats
 from compat_registry.schemas.submission import SubmissionRecord
 
@@ -42,6 +44,19 @@ def test_build_model_list_counts_reports_per_model():
     by_name = {e.model_name: e for e in entries}
     assert by_name["qwen2.5-coder:7b"].total_reports == 2
     assert by_name["llama3:8b"].total_reports == 1
+
+
+@pytest.mark.parametrize(
+    ("versions", "expected"),
+    [
+        (["1.9.0", "1.10.0"], "1.10.0"),
+        (["dev", "2.0.0", "12.0.0"], "12.0.0"),
+        (["alpha", "dev"], "dev"),
+    ],
+)
+def test_build_model_list_orders_suite_versions(versions, expected):
+    records = [RECORDS[0].model_copy(update={"suite_version": version}) for version in versions]
+    assert build_model_list(records)[0].latest_suite_version == expected
 
 
 def test_build_model_summary_computes_pass_rate():

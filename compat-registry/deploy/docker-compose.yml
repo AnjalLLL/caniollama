@@ -7,6 +7,7 @@ services:
     environment:
       COMPAT_REGISTRY_STORAGE_BACKEND: db
       COMPAT_REGISTRY_DATA_DIR: /data
+      COMPAT_REGISTRY_TRUST_FORWARDED_FOR: "true"  # set by Caddy below
     volumes:
       - ./data:/data
 

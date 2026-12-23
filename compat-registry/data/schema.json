@@ -19,6 +19,8 @@
     "os": { "type": "string", "enum": ["linux", "macos", "windows"] },
     "case_results": {
       "type": "object",
+      "maxProperties": 50,
+      "propertyNames": { "maxLength": 100 },
       "additionalProperties": {
         "type": "string",
         "enum": ["structured_pass", "json_fallback", "rejected", "error"]

@@ -30,8 +30,8 @@ repos' release cycles stay fully decoupled.
 | `ollama_version` | string | From `GET /api/version` on the local Ollama instance |
 | `suite_version` | string | The `caniollama` test-suite version that produced this result |
 | `os` | string | One of `linux`, `macos`, `windows` |
-| `case_results` | object | `case_id -> outcome`, see below |
-| `timestamp` | ISO 8601 datetime | UTC |
+| `case_results` | object | `case_id -> outcome`, see below; at most 50 cases, IDs up to 100 characters |
+| `timestamp` | ISO 8601 datetime | UTC; assumed to be UTC if no offset is given |
 
 ## Outcome values
 

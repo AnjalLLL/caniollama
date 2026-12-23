@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     data_dir: Path = Path(__file__).resolve().parent.parent.parent / "data"
     current_suite_version: str = "1.0.0"
     rate_limit_per_minute: int = 10
+    # Enable only behind a proxy that sets X-Forwarded-For; otherwise clients can fake their IP.
+    trust_forwarded_for: bool = False
     cors_allow_origins: list[str] = ["*"]
     storage_backend: str = "file"  # "file" (Phase 2 MVP) or "db" (Phase 3+)
     # Set by Vercel's Neon integration; when present, Postgres is used.

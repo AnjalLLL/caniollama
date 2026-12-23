@@ -12,6 +12,8 @@ from collections import defaultdict, deque
 
 from fastapi import HTTPException, Request
 
+from compat_registry.config import settings
+
 
 class RateLimiter:
     def __init__(self, max_per_minute: int):
@@ -33,7 +35,9 @@ class RateLimiter:
 
 
 def get_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    if settings.trust_forwarded_for:
+        # The last entry is the one our own proxy added; earlier ones are client-supplied.
+        client_ip = ",".join(request.headers.getlist("x-forwarded-for")).split(",")[-1].strip()
+        if client_ip:
+            return client_ip
     return request.client.host if request.client else "unknown"

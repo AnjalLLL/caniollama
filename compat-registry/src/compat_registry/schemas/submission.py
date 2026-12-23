@@ -4,10 +4,11 @@ see docs/registry/data-format.md at the repo root, which is the actual source of
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from enum import Enum
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CaseOutcome(str, Enum):
@@ -23,9 +24,17 @@ class SubmissionIn(BaseModel):
     ollama_version: str = Field(min_length=1, max_length=50)
     suite_version: str = Field(min_length=1, max_length=50)
     os: str = Field(min_length=1, max_length=20)
-    case_results: dict[str, CaseOutcome]
+    case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(max_length=50)
     timestamp: datetime
+
+    @field_validator("timestamp")
+    @classmethod
+    def _assume_utc(cls, value: datetime) -> datetime:
+        # Naive and aware datetimes can't be compared, which would break aggregation.
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 class SubmissionRecord(SubmissionIn):
     id: str
+    # No size limits here: records stored before the limits existed must stay readable.
+    case_results: dict[str, CaseOutcome]

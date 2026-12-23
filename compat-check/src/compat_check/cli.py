@@ -88,7 +88,11 @@ async def _check_async(
         match_name = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
         targets = [(model, tags.get(model, tags.get(match_name)))]
     else:
-        discovered = await discover_models(client)
+        try:
+            discovered = await discover_models(client)
+        except (httpx.HTTPError, ValueError) as exc:
+            console.print(f"[bold red]Could not list Ollama models at {ollama_url}: {exc}[/]")
+            raise typer.Exit(code=1) from exc
         if not discovered:
             console.print("[yellow]No locally pulled models found.[/]")
             raise typer.Exit(code=0)

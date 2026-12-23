@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 
+import httpx
 import typer
 from rich.console import Console
 
@@ -59,7 +60,14 @@ async def _check_async(
 
     targets: list[tuple[str, str | None]]
     if model:
-        targets = [(model, None)]
+        try:
+            discovered = await discover_models(client)
+        except (httpx.HTTPError, ValueError):
+            discovered = []
+        tags = {item.name: item.quantization for item in discovered}
+        # Only look for a tag in the final path component, where a port cannot appear.
+        match_name = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+        targets = [(model, tags.get(model, tags.get(match_name)))]
     else:
         discovered = await discover_models(client)
         if not discovered:

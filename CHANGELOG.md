@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- `caniollama --version`.
+### Fixed
+- A model that isn't pulled now gives a clear error and exit code 1. It was reported as "rejected by backend" and could be submitted to the registry.
+- Only Ollama's "does not support tools" error counts as "rejected by backend"; other request errors are reported as "error / timeout".
+- `caniollama check <model>` shows and submits the model's quantization instead of "unknown".
 
 ## [0.1.5] - 2026-12-23
 ### Changed

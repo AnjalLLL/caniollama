@@ -98,3 +98,14 @@ async def test_run_suite_timeout_or_error(client: OllamaClient) -> None:
     # Suite continues for all cases
     assert len(results) == 4
     assert all(r.outcome == CaseOutcome.TIMEOUT_OR_ERROR for r in results)
+
+
+@respx.mock
+async def test_run_suite_other_http_400_is_not_a_tools_rejection(client: OllamaClient) -> None:
+    """Embedding models 400 because they can't chat at all, not because of tools."""
+    respx.post("http://ollama.test/api/chat").respond(
+        400, json={"error": '"nomic-embed-text" does not support chat'}
+    )
+
+    results = await run_suite(client, "nomic-embed-text")
+    assert {r.outcome for r in results} == {CaseOutcome.TIMEOUT_OR_ERROR}

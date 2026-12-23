@@ -79,3 +79,25 @@ def test_check_exits_cleanly_with_no_pulled_models():
     assert "No locally pulled models found" in result.output
     assert not chat.called
     assert not registry.called
+
+
+@pytest.mark.parametrize("args", [["llama3.3"], []])
+def test_check_never_scores_or_submits_a_missing_model(args):
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        router.post(f"{OLLAMA_URL}/api/chat").respond(
+            404, json={"error": "model 'llama3.3' not found"}
+        )
+        registry = router.post(f"{REGISTRY_URL}/submissions").respond(201)
+        result = runner.invoke(
+            app,
+            [
+                "check", *args, "--submit",
+                "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL,
+            ],
+        )
+
+    assert result.exit_code == 1
+    assert f"ollama pull {args[0] if args else MODELS[-1]}" in result.output
+    assert "rejected by backend" not in result.output
+    assert not registry.called

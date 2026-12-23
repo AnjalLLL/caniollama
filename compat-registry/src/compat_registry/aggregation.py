@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 
 from compat_registry.schemas.aggregate import (
@@ -9,6 +10,13 @@ from compat_registry.schemas.aggregate import (
     RegistryStats,
 )
 from compat_registry.schemas.submission import CaseOutcome, SubmissionRecord
+
+
+def _suite_version_key(version: str) -> tuple[tuple[int, ...], str]:
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", version):
+        return tuple(int(part) for part in version.split(".")), version
+    # Prefer numbered suite releases and preserve lexical ordering among custom labels.
+    return (), version
 
 
 def build_model_list(records: list[SubmissionRecord]) -> list[ModelListEntry]:
@@ -21,7 +29,7 @@ def build_model_list(records: list[SubmissionRecord]) -> list[ModelListEntry]:
         quantizations = sorted(
             {r.model_quantization for r in model_records if r.model_quantization}
         )
-        latest_suite = max(r.suite_version for r in model_records)
+        latest_suite = max((r.suite_version for r in model_records), key=_suite_version_key)
         entries.append(
             ModelListEntry(
                 model_name=model_name,

@@ -197,14 +197,7 @@ If you change `SubmissionPayload` or `SubmissionIn`:
 
 ## Security
 
-Found a security issue? **Do not open a public issue.**
-
-Email [your-security-email] with:
-- Description of the vulnerability
-- Steps to reproduce
-- Potential impact
-
-We'll respond within 48 hours.
+Found a security issue? **Do not open a public issue.** See [SECURITY.md](SECURITY.md) for how to report it.
 
 ## License
 

@@ -109,3 +109,18 @@ async def test_run_suite_other_http_400_is_not_a_tools_rejection(client: OllamaC
 
     results = await run_suite(client, "nomic-embed-text")
     assert {r.outcome for r in results} == {CaseOutcome.TIMEOUT_OR_ERROR}
+
+
+@respx.mock
+async def test_run_suite_keeps_going_after_invalid_chat_json(client: OllamaClient) -> None:
+    valid = httpx.Response(200, json={"message": {"role": "assistant", "content": ""}})
+    chat = respx.post("http://ollama.test/api/chat").mock(
+        side_effect=[httpx.Response(200, text="<html>Temporarily unavailable</html>"), *([valid] * 6)]
+    )
+
+    results = await run_suite(client, "test-model")
+
+    assert len(results) == 4
+    assert results[0].outcome == CaseOutcome.TIMEOUT_OR_ERROR
+    assert "invalid JSON" in (results[0].detail or "")
+    assert chat.call_count >= len(results)

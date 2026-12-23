@@ -101,3 +101,14 @@ def test_check_never_scores_or_submits_a_missing_model(args):
     assert f"ollama pull {args[0] if args else MODELS[-1]}" in result.output
     assert "rejected by backend" not in result.output
     assert not registry.called
+
+
+def test_check_exits_cleanly_when_ollama_cannot_list_models():
+    with respx.mock:
+        respx.get(f"{OLLAMA_URL}/api/version").respond(json={"version": "0.6.2"})
+        respx.get(f"{OLLAMA_URL}/api/tags").respond(503)
+        result = runner.invoke(app, ["check", "--ollama-url", OLLAMA_URL, "--no-submit"])
+
+    assert result.exit_code == 1, result.output
+    assert "Could not list Ollama models" in result.output
+    assert "Traceback" not in result.output

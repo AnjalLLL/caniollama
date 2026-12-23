@@ -65,7 +65,6 @@ class OllamaClient:
             try:
                 resp = await client.post("/api/chat", json=payload)
                 resp.raise_for_status()
-                return resp.json()
             except httpx.HTTPStatusError as exc:
                 status, body = exc.response.status_code, exc.response.text
                 if status == 404:
@@ -76,3 +75,11 @@ class OllamaClient:
                 raise OllamaError(str(exc)) from exc
             except httpx.RequestError as exc:
                 raise OllamaError(str(exc)) from exc
+
+        try:
+            body = resp.json()
+        except ValueError as exc:
+            raise OllamaError("Ollama chat response contained invalid JSON") from exc
+        if not isinstance(body, dict):
+            raise OllamaError("Ollama chat response must be a JSON object")
+        return body

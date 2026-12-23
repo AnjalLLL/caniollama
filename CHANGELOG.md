@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-23
+### Fixed
+- An invalid chat response from Ollama counts as one failed case instead of crashing the whole run.
+- `caniollama check` shows a short error and exits with code 1 when Ollama's models can't be listed.
+- Registry: `latest_suite_version` orders versions numerically, so `1.10.0` comes after `1.9.0`.
+- Docs: the API guide and README examples match the registry's real responses.
+
 ## [0.1.6] - 2026-12-23
 ### Added
 - `caniollama --version`.
@@ -43,7 +50,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/AnjalLLL/caniollama/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/AnjalLLL/caniollama/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/AnjalLLL/caniollama/compare/v0.1.3...v0.1.4

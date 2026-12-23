@@ -101,7 +101,7 @@ This monorepo contains:
 
 ## Requirements
 
-- **Ollama** running locally (or accessible via `OLLAMA_HOST`)
+- **Ollama** running locally (or accessible via `OLLAMA_BASE_URL`)
 - **Python 3.10+** (automatically handled by uvx/pipx)
 - At least one model pulled in Ollama
 

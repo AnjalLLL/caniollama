@@ -33,8 +33,14 @@ The CLI discovers Ollama installations through the Ollama API at `http://localho
 If you're running Ollama on a non-standard port or remote host:
 
 ```bash
-export OLLAMA_HOST=http://remote-host:11434
+export OLLAMA_BASE_URL=http://remote-host:11434
 caniollama check
+```
+
+For a single run, pass the URL directly:
+
+```bash
+caniollama check --ollama-url http://remote-host:11434
 ```
 
 ## Model Discovery

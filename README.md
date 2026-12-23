@@ -139,8 +139,9 @@ Query the public registry programmatically:
 import httpx
 
 response = httpx.get("https://registry.caniollama.ghimireanjal.com.np/models/qwen2.5-coder:7b")
-data = response.json()
-print(f"Pass rate: {data['pass_rate']:.0%}")
+response.raise_for_status()
+for case in response.json()["pass_rate_by_case"]:
+    print(f"{case['case_id']}: {case['pass_rate']:.0%}")
 ```
 
 ### Self-Hosted Registry

@@ -10,7 +10,7 @@ from compat_check import __version__
 from compat_check.config import settings
 from compat_check.discovery import current_os, discover_models, discover_ollama_version
 from compat_check.models import RunReport
-from compat_check.ollama_client import OllamaClient
+from compat_check.ollama_client import OllamaClient, OllamaModelNotFound
 from compat_check.report import render_report
 from compat_check.submission import prompt_for_submission_consent, submit_result
 from compat_check.suite.runner import run_suite
@@ -94,9 +94,18 @@ async def _check_async(
             raise typer.Exit(code=0)
         targets = [(m.name, m.quantization) for m in discovered]
 
+    any_missing = False
     for target_name, target_quantization in targets:
         console.print(f"[dim]Running suite against {target_name}...[/]")
-        results = await run_suite(client, target_name)
+        try:
+            results = await run_suite(client, target_name)
+        except OllamaModelNotFound:
+            console.print(
+                f"[bold red]Model '{target_name}' not found.[/] "
+                f"Pull it first: ollama pull {target_name}\n"
+            )
+            any_missing = True
+            continue
         report = RunReport(
             model_name=target_name,
             model_quantization=target_quantization,
@@ -119,6 +128,9 @@ async def _check_async(
                 console.print("[yellow]Submission failed -- registry may be unreachable.[/]\n")
         else:
             console.print("[dim]Not submitted.[/]\n")
+
+    if any_missing:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

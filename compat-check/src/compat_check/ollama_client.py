@@ -15,8 +15,13 @@ class OllamaError(Exception):
     """Raised for connection failures or unexpected non-tool-related errors."""
 
 
+class OllamaModelNotFound(Exception):
+    """Raised when the model isn't pulled. Not a compatibility result, so it must not be
+    scored or submitted; deliberately not an OllamaError, which the runner scores."""
+
+
 class OllamaRejected(Exception):
-    """Raised when Ollama returns a 4xx specifically because `tools` was included
+    """Raised when Ollama returns a 400 specifically because `tools` was included
     (compatibility category 3: the backend refuses the request outright)."""
 
     def __init__(self, status_code: int, body: str):
@@ -48,9 +53,9 @@ class OllamaClient:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
-        """POST /api/chat. Raises OllamaRejected if the backend 4xx's specifically because
+        """POST /api/chat. Raises OllamaRejected if the backend 400s specifically because
         `tools` was included -- that's compatibility category 3, a signal we want to catch
-        distinctly from a generic connection error."""
+        distinctly from a generic connection error. Raises OllamaModelNotFound on a 404."""
 
         payload: dict[str, Any] = {"model": model, "messages": messages, "stream": False}
         if tools:
@@ -62,8 +67,12 @@ class OllamaClient:
                 resp.raise_for_status()
                 return resp.json()
             except httpx.HTTPStatusError as exc:
-                if tools and 400 <= exc.response.status_code < 500:
-                    raise OllamaRejected(exc.response.status_code, exc.response.text) from exc
+                status, body = exc.response.status_code, exc.response.text
+                if status == 404:
+                    raise OllamaModelNotFound(model) from exc
+                # Ollama also 400s for other reasons, e.g. "does not support chat" (embedding models).
+                if tools and status == 400 and "does not support tools" in body:
+                    raise OllamaRejected(status, body) from exc
                 raise OllamaError(str(exc)) from exc
             except httpx.RequestError as exc:
                 raise OllamaError(str(exc)) from exc

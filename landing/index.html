@@ -203,7 +203,7 @@ multiturn_tool_result    <span class="wn">json fallback</span>          <span cl
       <h2 id="h-h">From your Ollama to a compatibility verdict</h2>
       <p class="sub">The CLI (<code>compat-check</code>) talks to Ollama directly. The registry (<code>compat-registry</code>) is optional.</p>
       <ol class="flow">
-        <li class="card"><h3><svg width="20" height="20" aria-hidden="true"><use href="#i-list"/></svg>Discover</h3><p>Finds the models pulled into your Ollama (or <code>OLLAMA_HOST</code>) and reads its version.</p></li>
+        <li class="card"><h3><svg width="20" height="20" aria-hidden="true"><use href="#i-list"/></svg>Discover</h3><p>Finds the models on your local Ollama server (or the server set by <code>OLLAMA_BASE_URL</code>) and reads its version.</p></li>
         <li class="card"><h3><svg width="20" height="20" aria-hidden="true"><use href="#i-flask"/></svg>Run suite</h3><p>Sends each test case with tool definitions and records how long the response takes.</p></li>
         <li class="card"><h3><svg width="20" height="20" aria-hidden="true"><use href="#i-check"/></svg>Score</h3><p>Classifies every response and prints a local report table.</p></li>
         <li class="card"><h3><svg width="20" height="20" aria-hidden="true"><use href="#i-db"/></svg>Submit (opt-in)</h3><p>With your consent, posts the reduced result to the registry, which aggregates it into per-model pass rates.</p></li>

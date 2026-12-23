@@ -29,6 +29,25 @@ def version() -> None:
     console.print(f"caniollama {__version__} (test suite {SUITE_VERSION})")
 
 
+def _version_callback(value: bool) -> None:
+    if value:
+        version()
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    show_version: bool = typer.Option(
+        False,
+        "--version",
+        callback=_version_callback,
+        is_eager=True,
+        help="Show the package and test-suite versions.",
+    ),
+) -> None:
+    """Check local Ollama models for tool-calling compatibility."""
+
+
 @app.command()
 def check(
     model: str = typer.Argument(

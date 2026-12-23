@@ -13,7 +13,7 @@ The caniollama registry provides a read-only HTTP API for querying tool-calling 
 
 ## Base URL
 
-Production registry (once deployed): `TBD`
+Production registry: `https://registry.caniollama.ghimireanjal.com.np`
 
 For local development: `http://localhost:8000`
 
@@ -25,96 +25,67 @@ None required for read-only endpoints. All GET endpoints are public.
 
 ### GET /models
 
-Returns a list of all models with submitted compatibility data.
-
-**Response:** `200 OK`
+Returns a JSON array of models with submitted compatibility data.
 
 ```json
-{
-  "models": [
-    {
-      "model_name": "qwen2.5-coder:7b",
-      "total_reports": 15,
-      "pass_rate": 0.93
-    },
-    {
-      "model_name": "llama3:8b",
-      "total_reports": 8,
-      "pass_rate": 0.75
-    }
-  ]
-}
+[
+  {
+    "model_name": "qwen2.5-coder:7b",
+    "quantizations": ["q4_K_M"],
+    "total_reports": 15,
+    "latest_suite_version": "1.0.0"
+  }
+]
 ```
 
-**Fields:**
-- `model_name`: Full model name as it appears in Ollama
-- `total_reports`: Number of compatibility reports submitted for this model
-- `pass_rate`: Fraction of test cases that passed (0.0-1.0)
+- `model_name`: Model identifier as it appears in Ollama.
+- `quantizations`: Known quantizations reported for the model.
+- `total_reports`: Number of submitted reports for the model.
+- `latest_suite_version`: Latest reported test-suite version for the model.
 
 ### GET /models/{model_name}
 
-Returns detailed compatibility summary for a specific model.
-
-**Response:** `200 OK` if model has data, `404 Not Found` if no reports exist
+Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 
 ```json
 {
   "model_name": "qwen2.5-coder:7b",
   "total_reports": 15,
-  "pass_rate": 0.93,
-  "case_breakdown": {
-    "structured_tool_call": {
-      "structured_pass": 14,
-      "json_fallback": 1,
-      "rejected": 0,
-      "error": 0
-    },
-    "json_in_content": {
-      "structured_pass": 12,
-      "json_fallback": 3,
-      "rejected": 0,
-      "error": 0
-    }
-  }
+  "first_seen": "2026-08-01T10:00:00Z",
+  "last_seen": "2026-08-04T10:00:00Z",
+  "per_quantization": {"q4_K_M": 15},
+  "per_ollama_version": {"0.6.2": 10, "0.6.3": 5},
+  "pass_rate_by_case": [
+    {"case_id": "multi_tool_5x", "pass_rate": 0.8, "total_reports": 15},
+    {"case_id": "single_tool_basic", "pass_rate": 0.9333, "total_reports": 15}
+  ]
 }
 ```
 
-**Fields:**
-- `model_name`: The model identifier
-- `total_reports`: Total number of reports aggregated
-- `pass_rate`: Overall pass rate across all test cases
-- `case_breakdown`: Per-test-case outcome distribution
-  - Each test case maps to outcome counts
-  - Outcomes: `structured_pass`, `json_fallback`, `rejected`, `error`
+- `model_name`: Model identifier.
+- `total_reports`: Number of reports included in the summary.
+- `first_seen` and `last_seen`: Earliest and latest submission timestamps. The schema allows null.
+- `per_quantization` and `per_ollama_version`: Report counts by quantization and Ollama version. Reports without a quantization are counted as `unknown`.
+- `pass_rate_by_case`: One entry per reported case. Each has a `case_id`, the fraction of reports for that case with a `structured_pass` outcome in `pass_rate`, and the number of reports for that case in `total_reports`.
 
-**404 Handling:** A `404` response means no compatibility data exists yet for this model. Your integration should treat this as "unknown compatibility" rather than an error.
+Treat a 404 as unknown compatibility.
 
 ### GET /stats
 
-Returns global registry statistics.
-
-**Response:** `200 OK`
+Returns registry-wide counts, the most tested model names, and the current suite version.
 
 ```json
 {
+  "total_submissions": 156,
   "total_models": 23,
-  "total_reports": 156,
-  "distinct_contributors": 12
+  "most_tested_models": ["qwen2.5-coder:7b"],
+  "current_suite_version": "1.0.0"
 }
 ```
 
 ### GET /health
 
-Health check endpoint.
-
-**Response:** `200 OK`
-
-```json
-{
-  "status": "ok",
-  "version": "0.1.0"
-}
-```
+Returns `{"status": "ok"}`. Use `GET /version` for the service and suite versions.
 
 ## Integration Examples
 
@@ -136,7 +107,8 @@ def get_model_compatibility(model_name: str) -> dict | None:
 # Usage
 result = get_model_compatibility("qwen2.5-coder:7b")
 if result:
-    print(f"Pass rate: {result['pass_rate']:.0%}")
+    for case in result["pass_rate_by_case"]:
+        print(f"{case['case_id']}: {case['pass_rate']:.0%}")
 else:
     print("No compatibility data available")
 ```
@@ -149,8 +121,11 @@ const REGISTRY_URL = "https://registry.caniollama.ghimireanjal.com.np";
 interface ModelSummary {
   model_name: string;
   total_reports: number;
-  pass_rate: number;
-  case_breakdown?: Record<string, Record<string, number>>;
+  first_seen: string | null;
+  last_seen: string | null;
+  per_quantization: Record<string, number>;
+  per_ollama_version: Record<string, number>;
+  pass_rate_by_case: { case_id: string; pass_rate: number; total_reports: number }[];
 }
 
 async function getModelCompatibility(
@@ -180,7 +155,7 @@ curl https://registry.caniollama.ghimireanjal.com.np/models
 curl https://registry.caniollama.ghimireanjal.com.np/models/qwen2.5-coder:7b
 
 # Check if model has data (returns 404 if not)
-curl -I https://registry.caniollama.ghimireanjal.com.np/models/unknown-model:latest
+curl -i https://registry.caniollama.ghimireanjal.com.np/models/unknown-model:latest
 ```
 
 ## Rate Limiting

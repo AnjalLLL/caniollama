@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Registry: `X-Forwarded-For` is ignored unless `COMPAT_REGISTRY_TRUST_FORWARDED_FOR=true`. Self-hosters behind a reverse proxy should set it (already set for Vercel and `deploy/docker-compose.yml`).
+### Fixed
+- Registry: submission timestamps without a timezone are treated as UTC.
+- Registry: `case_results` is limited to 50 cases with IDs of up to 100 characters.
 
 ## [0.1.4] - 2026-11-07
 ### Changed

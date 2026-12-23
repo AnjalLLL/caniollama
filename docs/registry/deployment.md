@@ -220,6 +220,7 @@ The registry supports two storage backends:
 ### Environment Variables
 
 - `COMPAT_REGISTRY_STORAGE_BACKEND`: `file` or `db` (default: `file`)
+- `COMPAT_REGISTRY_TRUST_FORWARDED_FOR`: `true` or `false` (default: `false`). Set to `true` only behind a reverse proxy that sets `X-Forwarded-For`; the last address in the header is used for rate limiting. Without it, everyone behind the proxy shares one rate limit. Already set for Vercel and `deploy/docker-compose.yml`.
 - `COMPAT_REGISTRY_DB_PATH`: Database file path (default: `data/submissions.db`)
 - `PORT`: Port to listen on (default: 8000)
 

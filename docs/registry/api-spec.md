@@ -19,6 +19,17 @@ quantization and by Ollama version, plus per-test-case pass rates. `404` if the 
 has no reports yet. `model_name` may contain a `:` tag (e.g. `qwen2.5-coder:7b`) and is
 matched via a path-type parameter to support that.
 
+Results from different test suite versions are never combined. By default the summary
+covers the newest suite version the model has reports for that isn't newer than the
+registry's `current_suite_version`. `POST /submissions` accepts any version, so this keeps
+a report marked `999.0.0` from hiding the real ones. If a model only has reports under
+newer versions, the newest of those is used.
+
+Add `?suite_version=1.0.0` to read another one, or get a `404` if the model has no reports
+under it. `suite_version` in the response says which one was used, and every count and rate
+covers only that version.
+`total_reports` in `GET /models` still counts all versions.
+
 ## `GET /stats`
 Registry-wide totals: submission count, model count, most-tested models, and the
 current expected suite version.

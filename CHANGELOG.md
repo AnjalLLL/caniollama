@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Registry: `GET /models/{model_name}` covers one test suite version instead of mixing them. It defaults to the newest, accepts `?suite_version=` and returns `suite_version`.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed

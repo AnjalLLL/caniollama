@@ -20,6 +20,7 @@ class CasePassRate(BaseModel):
 
 class ModelCompatSummary(BaseModel):
     model_name: str
+    suite_version: str | None
     total_reports: int
     first_seen: datetime | None
     last_seen: datetime | None

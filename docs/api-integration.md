@@ -50,6 +50,7 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 ```json
 {
   "model_name": "qwen2.5-coder:7b",
+  "suite_version": "1.0.0",
   "total_reports": 15,
   "first_seen": "2026-08-01T10:00:00Z",
   "last_seen": "2026-08-04T10:00:00Z",
@@ -63,6 +64,7 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 ```
 
 - `model_name`: Model identifier.
+- `suite_version`: Test-suite version the summary covers. It is the newest one with reports for the model, unless the request selects another with `?suite_version=`.
 - `total_reports`: Number of reports included in the summary.
 - `first_seen` and `last_seen`: Earliest and latest submission timestamps. The schema allows null.
 - `per_quantization` and `per_ollama_version`: Report counts by quantization and Ollama version. Reports without a quantization are counted as `unknown`.

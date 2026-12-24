@@ -66,6 +66,28 @@ def test_build_model_summary_computes_pass_rate():
     assert rates["multi_tool_5x"] == 0.5
 
 
+def test_build_model_summary_never_mixes_suite_versions():
+    older = RECORDS[0].model_copy(update={"suite_version": "1.9.0"})
+    newer = RECORDS[1].model_copy(
+        update={"suite_version": "1.10.0", "case_results": {"single_tool_basic": "error"}}
+    )
+
+    latest = build_model_summary(older.model_name, [newer, older])
+    assert latest.suite_version == "1.10.0"
+    assert latest.total_reports == 1
+    assert latest.first_seen == latest.last_seen == newer.timestamp
+    assert latest.per_ollama_version == {"0.6.3": 1}
+    assert {r.case_id: r.pass_rate for r in latest.pass_rate_by_case} == {"single_tool_basic": 0.0}
+
+    chosen = build_model_summary(older.model_name, [newer, older], suite_version="1.9.0")
+    assert chosen.suite_version == "1.9.0"
+    assert chosen.total_reports == 1
+    assert {r.case_id: r.pass_rate for r in chosen.pass_rate_by_case} == {
+        "multi_tool_5x": 0.0,
+        "single_tool_basic": 1.0,
+    }
+
+
 def test_build_stats_totals():
     stats = build_stats(RECORDS, current_suite_version="1.0.0")
     assert stats.total_submissions == 3

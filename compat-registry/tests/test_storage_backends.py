@@ -1,9 +1,14 @@
 import os
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from httpx import ASGITransport, AsyncClient
 
+from compat_registry.aggregation import group_reports
+from compat_registry.api.deps import get_storage
+from compat_registry.main import app
 from compat_registry.schemas.submission import SubmissionIn
 from compat_registry.storage.db_backend import PostgresStorageBackend, SQLiteStorageBackend
 from compat_registry.storage.file_backend import FileStorageBackend
@@ -56,3 +61,93 @@ async def test_for_model_filters_correctly(backend):
 
     empty = await backend.for_model("nonexistent:1b")
     assert empty == []
+
+
+REPORTS = [
+    # model, quantization, suite version, number of reports
+    ("llama3:8b", None, "1.0.0", 1),
+    ("qwen2.5-coder:7b", "q4_K_M", "1.9.0", 2),
+    ("qwen2.5-coder:7b", "fp16", "1.10.0", 1),
+    ("qwen2.5-coder:7b", None, "dev", 1),
+    ("llama3:8b", "", "1.0.0", 1),
+    ("Llama3:8b", "q8_0", "dev", 1),
+]
+
+
+async def _put_reports(backend):
+    for model, quantization, suite_version, count in REPORTS:
+        update = {
+            "model_name": model,
+            "model_quantization": quantization,
+            "suite_version": suite_version,
+        }
+        for _ in range(count):
+            await backend.put(SAMPLE.model_copy(update=update))
+
+
+@pytest.mark.asyncio
+async def test_models_and_stats_are_the_same_on_every_backend(backend, monkeypatch):
+    await _put_reports(backend)
+    monkeypatch.setitem(app.dependency_overrides, get_storage, lambda: backend)
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://testserver") as c:
+        models = await c.get("/models")
+        stats = await c.get("/stats")
+
+    assert models.json() == [
+        {
+            "model_name": "qwen2.5-coder:7b",
+            "quantizations": ["fp16", "q4_K_M"],
+            "total_reports": 4,
+            "latest_suite_version": "1.10.0",
+        },
+        {
+            "model_name": "llama3:8b",
+            "quantizations": [],
+            "total_reports": 2,
+            "latest_suite_version": "1.0.0",
+        },
+        {
+            "model_name": "Llama3:8b",
+            "quantizations": ["q8_0"],
+            "total_reports": 1,
+            "latest_suite_version": "dev",
+        },
+    ]
+    assert stats.json() == {
+        "total_submissions": 7,
+        "total_models": 3,
+        "most_tested_models": ["qwen2.5-coder:7b", "llama3:8b", "Llama3:8b"],
+        "current_suite_version": "1.0.0",
+    }
+
+
+@pytest.mark.asyncio
+async def test_report_groups_match_the_python_grouping(backend):
+    assert await backend.report_groups() == []
+
+    await _put_reports(backend)
+    # Same number of reports as "Llama3:8b", so the order matters too.
+    for name in ("b:1b", "a:1b"):
+        await backend.put(SAMPLE.model_copy(update={"model_name": name}))
+    assert await backend.report_groups() == group_reports(await backend.all())
+
+
+@pytest.mark.asyncio
+async def test_database_calls_stay_off_the_event_loop(backend, monkeypatch):
+    if isinstance(backend, FileStorageBackend):
+        pytest.skip("no database")
+    threads = []
+    connect = backend._connect
+
+    def recording_connect():
+        threads.append(threading.get_ident())
+        return connect()
+
+    monkeypatch.setattr(backend, "_connect", recording_connect)
+    await backend.put(SAMPLE)
+    await backend.all()
+    await backend.for_model(SAMPLE.model_name)
+    await backend.report_groups()
+    assert len(threads) == 4
+    assert threading.get_ident() not in threads

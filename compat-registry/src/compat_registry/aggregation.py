@@ -8,6 +8,7 @@ from compat_registry.schemas.aggregate import (
     ModelCompatSummary,
     ModelListEntry,
     RegistryStats,
+    ReportGroup,
 )
 from compat_registry.schemas.submission import CaseOutcome, SubmissionRecord
 
@@ -19,22 +20,26 @@ def _suite_version_key(version: str) -> tuple[tuple[int, ...], str]:
     return (), version
 
 
-def build_model_list(records: list[SubmissionRecord]) -> list[ModelListEntry]:
-    by_model: dict[str, list[SubmissionRecord]] = defaultdict(list)
-    for record in records:
-        by_model[record.model_name].append(record)
+def group_reports(records: list[SubmissionRecord]) -> list[ReportGroup]:
+    """The Python version of the grouping the database backends do in SQL."""
+    counts = Counter((r.model_name, r.model_quantization, r.suite_version) for r in records)
+    return [ReportGroup(*key, reports) for key, reports in counts.items()]
+
+
+def build_model_list(groups: list[ReportGroup]) -> list[ModelListEntry]:
+    by_model: dict[str, list[ReportGroup]] = defaultdict(list)
+    for group in groups:
+        by_model[group.model_name].append(group)
 
     entries = []
-    for model_name, model_records in by_model.items():
-        quantizations = sorted(
-            {r.model_quantization for r in model_records if r.model_quantization}
-        )
-        latest_suite = max((r.suite_version for r in model_records), key=_suite_version_key)
+    for model_name, model_groups in by_model.items():
+        quantizations = sorted({g.model_quantization for g in model_groups if g.model_quantization})
+        latest_suite = max((g.suite_version for g in model_groups), key=_suite_version_key)
         entries.append(
             ModelListEntry(
                 model_name=model_name,
                 quantizations=quantizations,
-                total_reports=len(model_records),
+                total_reports=sum(g.reports for g in model_groups),
                 latest_suite_version=latest_suite,
             )
         )
@@ -86,11 +91,13 @@ def build_model_summary(model_name: str, records: list[SubmissionRecord]) -> Mod
     )
 
 
-def build_stats(records: list[SubmissionRecord], current_suite_version: str) -> RegistryStats:
-    by_model = Counter(r.model_name for r in records)
+def build_stats(groups: list[ReportGroup], current_suite_version: str) -> RegistryStats:
+    by_model: Counter[str] = Counter()
+    for group in groups:
+        by_model[group.model_name] += group.reports
     most_tested = [name for name, _ in by_model.most_common(10)]
     return RegistryStats(
-        total_submissions=len(records),
+        total_submissions=by_model.total(),
         total_models=len(by_model),
         most_tested_models=most_tested,
         current_suite_version=current_suite_version,

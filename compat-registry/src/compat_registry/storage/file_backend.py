@@ -17,6 +17,8 @@ import json
 import uuid
 from pathlib import Path
 
+from compat_registry.aggregation import group_reports
+from compat_registry.schemas.aggregate import ReportGroup
 from compat_registry.schemas.submission import SubmissionIn, SubmissionRecord
 
 
@@ -62,3 +64,6 @@ class FileStorageBackend:
             except (json.JSONDecodeError, ValueError):
                 continue
         return records
+
+    async def report_groups(self) -> list[ReportGroup]:
+        return group_reports(await self.all())

@@ -14,11 +14,13 @@ build order.
 
 from __future__ import annotations
 
+import asyncio
 import sqlite3
 from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+from compat_registry.schemas.aggregate import ReportGroup
 from compat_registry.schemas.submission import SubmissionIn, SubmissionRecord
 
 _SCHEMA = """
@@ -35,8 +37,23 @@ CREATE TABLE IF NOT EXISTS submissions (
 CREATE INDEX IF NOT EXISTS idx_submissions_model_name ON submissions(model_name);
 """
 
+# Rows are numbered in the order a plain SELECT returns them, so that groups come back in
+# the order `all()` would first show them.
+_REPORT_GROUPS = """
+SELECT model_name, model_quantization, suite_version, COUNT(*) AS reports
+FROM (
+    SELECT model_name, model_quantization, suite_version, ROW_NUMBER() OVER () AS row_num
+    FROM submissions
+) AS numbered
+GROUP BY model_name, model_quantization, suite_version
+ORDER BY MIN(row_num)
+"""
+
 
 class SQLiteStorageBackend:
+    """The database calls block, so every method runs them in a worker thread. Each call
+    opens its own connection there."""
+
     _ph = "?"  # DB-API placeholder style
 
     def __init__(self, db_path: Path):
@@ -52,11 +69,15 @@ class SQLiteStorageBackend:
         return conn
 
     async def put(self, submission: SubmissionIn) -> SubmissionRecord:
-        import json
         import uuid
 
         record_id = str(uuid.uuid4())
         record = SubmissionRecord(id=record_id, **submission.model_dump())
+        await asyncio.to_thread(self._insert, record)
+        return record
+
+    def _insert(self, record: SubmissionRecord) -> None:
+        import json
 
         with closing(self._connect()) as conn:
             conn.execute(
@@ -75,15 +96,24 @@ class SQLiteStorageBackend:
                 ),
             )
             conn.commit()
-        return record
 
     async def all(self) -> list[SubmissionRecord]:
-        return self._query("SELECT * FROM submissions")
+        return await asyncio.to_thread(self._query, "SELECT * FROM submissions")
 
     async def for_model(self, model_name: str) -> list[SubmissionRecord]:
-        return self._query(
-            f"SELECT * FROM submissions WHERE model_name = {self._ph}", (model_name,)
+        return await asyncio.to_thread(
+            self._query,
+            f"SELECT * FROM submissions WHERE model_name = {self._ph}",
+            (model_name,),
         )
+
+    async def report_groups(self) -> list[ReportGroup]:
+        return await asyncio.to_thread(self._query_report_groups)
+
+    def _query_report_groups(self) -> list[ReportGroup]:
+        with closing(self._connect()) as conn:
+            rows = conn.execute(_REPORT_GROUPS).fetchall()
+        return [ReportGroup(**dict(row)) for row in rows]
 
     def _query(self, sql: str, params: tuple = ()) -> list[SubmissionRecord]:
         import json

@@ -211,10 +211,12 @@ multiturn_tool_result    <span class="wn">json fallback</span>          <span cl
 
       <div class="grid grid-2" style="margin-top:32px">
         <div class="card">
-          <h3>The four outcomes</h3>
+          <h3>The six outcomes</h3>
           <ul class="outcomes">
             <li><span class="ok" aria-hidden="true">●</span><div><code>structured_pass</code><br><span class="dim">Uses the native <code>tool_calls</code> field.</span></div></li>
             <li><span class="wn" aria-hidden="true">●</span><div><code>json_fallback</code><br><span class="dim">Tries to call a tool, but writes the JSON into the message content.</span></div></li>
+            <li><span class="wn" aria-hidden="true">●</span><div><code>wrong_tool</code><br><span class="dim">Calls a tool that isn't the right one.</span></div></li>
+            <li><span class="wn" aria-hidden="true">●</span><div><code>no_tool_call</code><br><span class="dim">Answers in plain text when a call was expected.</span></div></li>
             <li><span class="bd" aria-hidden="true">●</span><div><code>rejected</code><br><span class="dim">The backend refuses the <code>tools</code> parameter.</span></div></li>
             <li><span class="dim" aria-hidden="true">●</span><div><code>error</code><br><span class="dim">Timeouts or other failures.</span></div></li>
           </ul>

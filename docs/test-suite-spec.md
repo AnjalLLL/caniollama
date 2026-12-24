@@ -5,6 +5,21 @@ Any change to a prompt, a tool schema, or a scoring rule in `scoring.py` require
 `SUITE_VERSION` in `suite/version.py` — this is what keeps registry results comparable
 over time (see [data format](registry/data-format.md)).
 
+## Scoring
+
+Where a tool call is expected, the response is scored like this:
+
+| Response | Outcome |
+|---|---|
+| Calls the expected tool, alone or among other calls | `structured_pass` |
+| Calls only other tools | `wrong_tool` |
+| Tool call written as JSON in `content` | `json_fallback` |
+| Plain text | `no_tool_call` |
+| Empty | `error` |
+
+Each case names its expected tool in `cases.py`. `no_tools_needed_control` and the second
+turn of `multiturn_tool_result` have their own rules, described below.
+
 ## `single_tool_basic`
 One relevant tool offered, one unambiguous prompt ("What is the weather in Tokyo?").
 This is the baseline: does the model return a structured `tool_calls` field at all,
@@ -37,12 +52,12 @@ right answer:
 | Second response | Outcome |
 |---|---|
 | Plain-text answer | `structured_pass` |
-| Any structured tool call (looping) | `error` |
+| Any structured tool call (looping) | `wrong_tool` |
 | Tool call written as JSON in `content` | `json_fallback` |
 | Empty | `error` |
 
-If the first response has no structured tool call, no tool result is sent. The case then
-ends there, and the first response is scored like `single_tool_basic`.
+If the first response doesn't call `get_weather`, no tool result is sent. The case then
+ends there with the outcome of the first response.
 
 ## Deliberately out of scope
 

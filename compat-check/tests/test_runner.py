@@ -138,6 +138,11 @@ JSON_CALL = {
     "role": "assistant",
     "content": '{"name": "get_weather", "arguments": {"city": "Oslo"}}',
 }
+OTHER_CALL = {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [{"function": {"name": "get_forecast", "arguments": {}}}],
+}
 ANSWER = {"role": "assistant", "content": "It is cloudy, 8C in Oslo."}
 
 
@@ -145,7 +150,7 @@ ANSWER = {"role": "assistant", "content": "It is cloudy, 8C in Oslo."}
     ("second", "expected"),
     [
         (ANSWER, CaseOutcome.STRUCTURED_PASS),
-        (TOOL_CALL, CaseOutcome.TIMEOUT_OR_ERROR),
+        (TOOL_CALL, CaseOutcome.WRONG_TOOL),
         (JSON_CALL, CaseOutcome.JSON_IN_CONTENT_FALLBACK),
     ],
 )
@@ -166,14 +171,22 @@ async def test_multiturn_case_scores_the_reply_to_the_tool_result(
     assert sent == [*case.messages, TOOL_CALL, case.multiturn_followup]
 
 
+@pytest.mark.parametrize(
+    ("first", "expected"),
+    [
+        (JSON_CALL, CaseOutcome.JSON_IN_CONTENT_FALLBACK),
+        (ANSWER, CaseOutcome.NO_TOOL_CALL),
+        (OTHER_CALL, CaseOutcome.WRONG_TOOL),
+    ],
+)
 @respx.mock
 async def test_multiturn_case_sends_no_tool_result_without_a_first_call(
-    client: OllamaClient,
+    client: OllamaClient, first: dict, expected: CaseOutcome
 ) -> None:
     case = next(c for c in CASES if c.case_id == "multiturn_tool_result")
-    chat = respx.post("http://ollama.test/api/chat").respond(json={"message": JSON_CALL})
+    chat = respx.post("http://ollama.test/api/chat").respond(json={"message": first})
 
     result = await _run_case(client, "test-model", case)
 
     assert chat.call_count == 1
-    assert result.outcome == CaseOutcome.JSON_IN_CONTENT_FALLBACK
+    assert result.outcome == expected

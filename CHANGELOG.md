@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 - Test suite 1.1.0: `multiturn_tool_result` passes a plain-text answer to the tool result and no longer passes a repeated tool call. The tool result is sent only if the model called the tool first.
+- Test suite 1.1.0: calling only irrelevant tools is reported as `wrong_tool` instead of a pass, and plain text where a call was expected as `no_tool_call` instead of `json_fallback`. The registry accepts both new outcomes.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed

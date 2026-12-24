@@ -35,12 +35,14 @@ repos' release cycles stay fully decoupled.
 
 ## Outcome values
 
-- `structured_pass` -- native `tool_calls` field returned, or a text answer where no call is
+- `structured_pass` -- the expected tool called in the native `tool_calls` field, or a text answer where no call is
   expected (`no_tools_needed_control`, and `multiturn_tool_result` after the tool result)
 - `json_fallback` -- tool-call intent present but only as JSON-shaped text in `content`
+- `wrong_tool` -- native `tool_calls` field returned, but without the expected tool, or a repeated
+  call in `multiturn_tool_result` after the tool result
+- `no_tool_call` -- a plain-text answer where a tool call was expected
 - `rejected` -- Ollama returned a 4xx because `tools` was included in the request
-- `error` -- timeout, an unclassifiable failure, or a repeated tool call in
-  `multiturn_tool_result`
+- `error` -- timeout, an empty response, or an unclassifiable failure
 
 ## What is never in this payload
 

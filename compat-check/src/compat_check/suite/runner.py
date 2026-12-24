@@ -20,8 +20,11 @@ async def _run_case(client: OllamaClient, model: str, case: TestCase) -> CaseRes
     try:
         response = await client.chat(model=model, messages=messages, tools=case.tools)
 
+        outcome = score_response(case, response)
         detail = None
-        if case.multiturn_followup and response.get("message", {}).get("tool_calls"):
+        # Without a call to the expected tool there is nothing for its result to answer,
+        # so a multi-turn case ends after the first response.
+        if case.multiturn_followup and outcome == CaseOutcome.STRUCTURED_PASS:
             # Feed the assistant's reply + a synthetic tool result back in, then
             # score the model's *second* response -- this is what actually tests
             # multi-turn tool-result handling, not just the first call.
@@ -31,10 +34,6 @@ async def _run_case(client: OllamaClient, model: str, case: TestCase) -> CaseRes
             outcome = score_tool_result_response(response)
             if response.get("message", {}).get("tool_calls"):
                 detail = "called a tool again after its result"
-        else:
-            # Without a first-turn call there is nothing for a tool result to answer,
-            # so a multi-turn case ends here and the first response is scored.
-            outcome = score_response(case, response)
 
         latency_ms = int((time.monotonic() - started) * 1000)
         return CaseResult(

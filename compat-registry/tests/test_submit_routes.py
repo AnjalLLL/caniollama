@@ -42,16 +42,19 @@ async def test_unknown_model_returns_404(client):
 
 
 @pytest.mark.asyncio
-async def test_model_summary_can_select_a_suite_version(client):
+async def test_model_summary_can_select_a_suite_version(client, monkeypatch):
+    monkeypatch.setattr(settings, "current_suite_version", "2.0.0")
     path = f"/models/{SAMPLE_SUBMISSION['model_name']}"
     async with client as c:
-        for version in ("1.0.0", "2.0.0", "2.0.0"):
+        for version in ("1.0.0", "2.0.0", "2.0.0", "999.0.0"):
             await c.post("/submissions", json={**SAMPLE_SUBMISSION, "suite_version": version})
-        latest = await c.get(path)
+        default = await c.get(path)
         older = await c.get(path, params={"suite_version": "1.0.0"})
+        newer = await c.get(path, params={"suite_version": "999.0.0"})
         unknown = await c.get(path, params={"suite_version": "3.0.0"})
-    assert (latest.json()["suite_version"], latest.json()["total_reports"]) == ("2.0.0", 2)
+    assert (default.json()["suite_version"], default.json()["total_reports"]) == ("2.0.0", 2)
     assert (older.json()["suite_version"], older.json()["total_reports"]) == ("1.0.0", 1)
+    assert (newer.json()["suite_version"], newer.json()["total_reports"]) == ("999.0.0", 1)
     assert unknown.status_code == 404
     assert "3.0.0" in unknown.json()["detail"]
 

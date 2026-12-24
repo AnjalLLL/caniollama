@@ -42,13 +42,23 @@ def build_model_list(records: list[SubmissionRecord]) -> list[ModelListEntry]:
 
 
 def build_model_summary(
-    model_name: str, records: list[SubmissionRecord], suite_version: str | None = None
+    model_name: str,
+    records: list[SubmissionRecord],
+    current_suite_version: str,
+    suite_version: str | None = None,
 ) -> ModelCompatSummary:
-    """Summarizes the reports of one suite version, by default the newest one the
-    model has reports for. A pass under one suite isn't comparable to another's."""
+    """Summarizes the reports of one suite version. A pass under one suite isn't
+    comparable to another's.
+
+    By default this is the newest version the model has reports for that isn't newer than
+    `current_suite_version`. Submissions can claim any version, so a made-up newer one
+    must not hide the real results. It's used only if there is nothing else."""
 
     if suite_version is None and records:
-        suite_version = max((r.suite_version for r in records), key=_suite_version_key)
+        versions = {r.suite_version for r in records}
+        newest_allowed = _suite_version_key(current_suite_version)
+        known = {v for v in versions if _suite_version_key(v) <= newest_allowed}
+        suite_version = max(known or versions, key=_suite_version_key)
     records = [r for r in records if r.suite_version == suite_version]
 
     if not records:

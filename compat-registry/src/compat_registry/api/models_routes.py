@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from compat_registry.aggregation import build_model_list, build_model_summary
 from compat_registry.api.deps import get_storage
+from compat_registry.config import settings
 from compat_registry.schemas.aggregate import ModelCompatSummary, ModelListEntry
 from compat_registry.storage.base import StorageBackend
 
@@ -25,7 +26,9 @@ async def get_model(
     records = await storage.for_model(model_name)
     if not records:
         raise HTTPException(status_code=404, detail=f"No reports found for '{model_name}'.")
-    summary = build_model_summary(model_name, records, suite_version)
+    summary = build_model_summary(
+        model_name, records, settings.current_suite_version, suite_version
+    )
     if not summary.total_reports:
         raise HTTPException(
             status_code=404,

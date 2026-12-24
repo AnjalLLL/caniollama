@@ -11,6 +11,10 @@
   fallback, rejected by backend, error/timeout)
 - Timestamp
 
+After a successful submission, the CLI also asks the registry once per run for its
+current test suite version (`GET /version`), to tell you if yours is out of date. That
+request carries no results and no model names. If you don't submit, it isn't made.
+
 ## Never sent, under any circumstances
 
 - The test prompts themselves

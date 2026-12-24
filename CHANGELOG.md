@@ -4,8 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
 ### Changed
-- Registry: `GET /models/{model_name}` covers one test suite version instead of mixing them. It defaults to the newest, accepts `?suite_version=` and returns `suite_version`.
+- Registry: `GET /models/{model_name}` covers one test suite version instead of mixing them. It defaults to the newest one that isn't newer than the registry's own, accepts `?suite_version=` and returns `suite_version`.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed

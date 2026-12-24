@@ -65,3 +65,19 @@ async def test_submit_result_returns_false_on_network_error(monkeypatch, sample_
     monkeypatch.setattr(httpx.AsyncClient, "post", _boom)
     ok = await submission.submit_result(sample_run_report, base_url="http://unreachable.invalid")
     assert ok is False
+
+
+@pytest.mark.parametrize(
+    ("local", "current", "older"),
+    [
+        ("1.0.0", "1.0.1", True),
+        ("1.9.0", "1.10.0", True),
+        ("1.0.0", "1.0.0", False),
+        ("1.0", "1.0.0", False),
+        ("2.0.0", "1.10.0", False),
+        ("1.0.0", "dev", False),
+        ("1.0.0", "[red]9.0.0", False),
+    ],
+)
+def test_suite_versions_are_compared_numerically(local, current, older):
+    assert submission.is_older_suite(local, current) is older

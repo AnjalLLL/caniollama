@@ -11,7 +11,7 @@ import time
 from compat_check.models import CaseOutcome, CaseResult
 from compat_check.ollama_client import OllamaClient, OllamaError, OllamaRejected
 from compat_check.suite.cases import CASES, TestCase
-from compat_check.suite.scoring import score_response
+from compat_check.suite.scoring import score_response, score_tool_result_response
 
 
 async def _run_case(client: OllamaClient, model: str, case: TestCase) -> CaseResult:
@@ -20,17 +20,25 @@ async def _run_case(client: OllamaClient, model: str, case: TestCase) -> CaseRes
     try:
         response = await client.chat(model=model, messages=messages, tools=case.tools)
 
-        if case.multiturn_followup:
+        outcome = score_response(case, response)
+        detail = None
+        # Without a call to the expected tool there is nothing for its result to answer,
+        # so a multi-turn case ends after the first response.
+        if case.multiturn_followup and outcome == CaseOutcome.STRUCTURED_PASS:
             # Feed the assistant's reply + a synthetic tool result back in, then
             # score the model's *second* response -- this is what actually tests
             # multi-turn tool-result handling, not just the first call.
-            messages.append(response.get("message", {}))
+            messages.append(response["message"])
             messages.append(case.multiturn_followup)
             response = await client.chat(model=model, messages=messages, tools=case.tools)
+            outcome = score_tool_result_response(response)
+            if response.get("message", {}).get("tool_calls"):
+                detail = "called a tool again after its result"
 
-        outcome = score_response(case, response)
         latency_ms = int((time.monotonic() - started) * 1000)
-        return CaseResult(case_id=case.case_id, outcome=outcome, latency_ms=latency_ms)
+        return CaseResult(
+            case_id=case.case_id, outcome=outcome, latency_ms=latency_ms, detail=detail
+        )
 
     except OllamaRejected as exc:
         latency_ms = int((time.monotonic() - started) * 1000)

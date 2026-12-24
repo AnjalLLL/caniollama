@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field, field_validator
 class CaseOutcome(str, Enum):
     STRUCTURED_PASS = "structured_pass"
     JSON_IN_CONTENT_FALLBACK = "json_fallback"
+    WRONG_TOOL = "wrong_tool"
+    NO_TOOL_CALL = "no_tool_call"
     REJECTED_BY_BACKEND = "rejected"
     TIMEOUT_OR_ERROR = "error"
 

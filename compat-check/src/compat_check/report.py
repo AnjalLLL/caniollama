@@ -12,6 +12,8 @@ from compat_check.models import CaseOutcome, RunReport
 _OUTCOME_STYLE = {
     CaseOutcome.STRUCTURED_PASS: ("[bold green]structured pass[/]", "✅"),
     CaseOutcome.JSON_IN_CONTENT_FALLBACK: ("[yellow]json fallback[/]", "⚠️"),
+    CaseOutcome.WRONG_TOOL: ("[yellow]wrong tool[/]", "⚠️"),
+    CaseOutcome.NO_TOOL_CALL: ("[yellow]no tool call[/]", "⚠️"),
     CaseOutcome.REJECTED_BY_BACKEND: ("[bold red]rejected by backend[/]", "⛔"),
     CaseOutcome.TIMEOUT_OR_ERROR: ("[red]error / timeout[/]", "❌"),
 }

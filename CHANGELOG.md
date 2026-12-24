@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed

@@ -14,6 +14,8 @@ class Settings:
     )
     request_timeout_seconds: float = float(os.environ.get("CANIOLLAMA_TIMEOUT", "30"))
     submit_timeout_seconds: float = float(os.environ.get("CANIOLLAMA_SUBMIT_TIMEOUT", "10"))
+    # Only for an optional upgrade hint, so a slow registry must not hold up the run.
+    version_check_timeout_seconds: float = 2.0
 
 
 settings = Settings()

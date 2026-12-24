@@ -12,7 +12,12 @@ from compat_check.discovery import current_os, discover_models, discover_ollama_
 from compat_check.models import RunReport
 from compat_check.ollama_client import OllamaClient, OllamaModelNotFound
 from compat_check.report import render_report
-from compat_check.submission import prompt_for_submission_consent, submit_result
+from compat_check.submission import (
+    fetch_registry_suite_version,
+    is_older_suite,
+    prompt_for_submission_consent,
+    submit_result,
+)
 from compat_check.suite.runner import run_suite
 from compat_check.suite.version import SUITE_VERSION
 
@@ -99,6 +104,7 @@ async def _check_async(
         targets = [(m.name, m.quantization) for m in discovered]
 
     any_missing = False
+    checked_suite_version = False
     for target_name, target_quantization in targets:
         console.print(f"[dim]Running suite against {target_name}...[/]")
         try:
@@ -128,6 +134,14 @@ async def _check_async(
             ok = await submit_result(report, base_url=registry_url)
             if ok:
                 console.print("[green]Submitted. Thanks for contributing to the registry![/]\n")
+                if not checked_suite_version:
+                    checked_suite_version = True
+                    current = await fetch_registry_suite_version(registry_url)
+                    if current and is_older_suite(SUITE_VERSION, current):
+                        console.print(
+                            f"[yellow]Your test suite ({SUITE_VERSION}) is older than the "
+                            f"registry's ({current}).\nUpgrade caniollama to use it.[/]\n"
+                        )
             else:
                 console.print("[yellow]Submission failed -- registry may be unreachable.[/]\n")
         else:

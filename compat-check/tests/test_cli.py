@@ -1,10 +1,12 @@
 import json
 
+import httpx
 import pytest
 import respx
 from typer.testing import CliRunner
 
 from compat_check.cli import app
+from compat_check.suite.version import SUITE_VERSION
 
 runner = CliRunner()
 
@@ -56,6 +58,9 @@ def test_check_submission_consent(flags, answers, response, submitted, message):
     with respx.mock(assert_all_called=False) as router:
         mock_ollama(router, MODELS)
         registry = router.post(f"{REGISTRY_URL}/submissions").respond(response)
+        version = router.get(f"{REGISTRY_URL}/version").respond(
+            json={"current_suite_version": SUITE_VERSION}
+        )
         result = runner.invoke(
             app,
             ["check", "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL, *flags],
@@ -65,6 +70,45 @@ def test_check_submission_consent(flags, answers, response, submitted, message):
     assert result.exit_code == 0, result.output
     assert message in result.output
     assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == submitted
+    # Asked at most once, and only after something was submitted.
+    assert version.call_count == (1 if response == 201 and submitted else 0)
+    assert "Upgrade caniollama" not in result.output
+
+
+@pytest.mark.parametrize(
+    ("reply", "hint"),
+    [
+        ({"json": {"current_suite_version": "999.0.0"}}, True),
+        ({"json": {"current_suite_version": SUITE_VERSION}}, False),
+        ({"json": {"current_suite_version": "0.9.0"}}, False),
+        ({"json": {"current_suite_version": None}}, False),
+        ({"json": ["999.0.0"]}, False),
+        ({"text": "<html>"}, False),
+        ({"status_code": 503}, False),
+    ],
+)
+def test_check_suggests_an_upgrade_only_for_an_older_suite(reply, hint):
+    result = submit_with_version_route(lambda route: route.respond(**reply))
+    assert ("Upgrade caniollama" in result.output) is hint
+
+
+@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadTimeout])
+def test_check_ignores_an_unreachable_version_endpoint(error):
+    result = submit_with_version_route(lambda route: route.mock(side_effect=error("down")))
+    assert "Upgrade caniollama" not in result.output
+
+
+def submit_with_version_route(configure):
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        router.post(f"{REGISTRY_URL}/submissions").respond(201)
+        configure(router.get(f"{REGISTRY_URL}/version"))
+        result = runner.invoke(
+            app, ["check", "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL, "--submit"]
+        )
+    assert result.exit_code == 0, result.output
+    assert result.output.count("Submitted.") == len(MODELS)
+    return result
 
 
 def test_check_exits_cleanly_with_no_pulled_models():

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Test suite 1.1.0: `multiturn_tool_result` passes a plain-text answer to the tool result and no longer passes a repeated tool call. The tool result is sent only if the model called the tool first.
+
 ## [0.1.7] - 2026-12-23
 ### Fixed
 - An invalid chat response from Ollama counts as one failed case instead of crashing the whole run.

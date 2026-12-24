@@ -79,7 +79,7 @@ Returns registry-wide counts, the most tested model names, and the current suite
   "total_submissions": 156,
   "total_models": 23,
   "most_tested_models": ["qwen2.5-coder:7b"],
-  "current_suite_version": "1.0.0"
+  "current_suite_version": "1.1.0"
 }
 ```
 

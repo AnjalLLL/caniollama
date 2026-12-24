@@ -6,13 +6,16 @@ fallback, backend rejection (HTTP 400), and timeout/connection errors.
 
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 import respx
 
 from compat_check.models import CaseOutcome
 from compat_check.ollama_client import OllamaClient
-from compat_check.suite.runner import run_suite
+from compat_check.suite.cases import CASES
+from compat_check.suite.runner import _run_case, run_suite
 
 
 @pytest.fixture
@@ -124,3 +127,53 @@ async def test_run_suite_keeps_going_after_invalid_chat_json(client: OllamaClien
     assert results[0].outcome == CaseOutcome.TIMEOUT_OR_ERROR
     assert "invalid JSON" in (results[0].detail or "")
     assert chat.call_count >= len(results)
+
+
+TOOL_CALL = {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [{"function": {"name": "get_weather", "arguments": {"city": "Oslo"}}}],
+}
+JSON_CALL = {
+    "role": "assistant",
+    "content": '{"name": "get_weather", "arguments": {"city": "Oslo"}}',
+}
+ANSWER = {"role": "assistant", "content": "It is cloudy, 8C in Oslo."}
+
+
+@pytest.mark.parametrize(
+    ("second", "expected"),
+    [
+        (ANSWER, CaseOutcome.STRUCTURED_PASS),
+        (TOOL_CALL, CaseOutcome.TIMEOUT_OR_ERROR),
+        (JSON_CALL, CaseOutcome.JSON_IN_CONTENT_FALLBACK),
+    ],
+)
+@respx.mock
+async def test_multiturn_case_scores_the_reply_to_the_tool_result(
+    client: OllamaClient, second: dict, expected: CaseOutcome
+) -> None:
+    case = next(c for c in CASES if c.case_id == "multiturn_tool_result")
+    chat = respx.post("http://ollama.test/api/chat").mock(
+        side_effect=[httpx.Response(200, json={"message": m}) for m in (TOOL_CALL, second)]
+    )
+
+    result = await _run_case(client, "test-model", case)
+
+    assert result.outcome == expected
+    assert bool(result.detail) is (second is TOOL_CALL)
+    sent = json.loads(chat.calls[1].request.content)["messages"]
+    assert sent == [*case.messages, TOOL_CALL, case.multiturn_followup]
+
+
+@respx.mock
+async def test_multiturn_case_sends_no_tool_result_without_a_first_call(
+    client: OllamaClient,
+) -> None:
+    case = next(c for c in CASES if c.case_id == "multiturn_tool_result")
+    chat = respx.post("http://ollama.test/api/chat").respond(json={"message": JSON_CALL})
+
+    result = await _run_case(client, "test-model", case)
+
+    assert chat.call_count == 1
+    assert result.outcome == CaseOutcome.JSON_IN_CONTENT_FALLBACK

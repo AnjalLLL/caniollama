@@ -60,6 +60,12 @@ def check(
         None, help="Model to test, e.g. 'qwen2.5-coder:7b'. Omit to test all pulled models."
     ),
     ollama_url: str = typer.Option(settings.ollama_base_url, help="Ollama base URL."),
+    timeout: float = typer.Option(
+        settings.request_timeout_seconds,
+        "--timeout",
+        min=0.0,
+        help="Timeout in seconds for each Ollama request.",
+    ),
     submit: bool = typer.Option(
         None,
         "--submit/--no-submit",
@@ -68,13 +74,17 @@ def check(
     registry_url: str = typer.Option(settings.registry_base_url, help="Registry base URL."),
 ) -> None:
     """Run the compatibility test suite against a local Ollama model (or all pulled models)."""
-    asyncio.run(_check_async(model, ollama_url, submit, registry_url))
+    if not 0 < timeout < float("inf"):
+        raise typer.BadParameter(
+            "must be a finite number greater than zero", param_hint="--timeout"
+        )
+    asyncio.run(_check_async(model, ollama_url, submit, registry_url, timeout))
 
 
 async def _check_async(
-    model: str | None, ollama_url: str, submit_flag: bool | None, registry_url: str
+    model: str | None, ollama_url: str, submit_flag: bool | None, registry_url: str, timeout: float
 ) -> None:
-    client = OllamaClient(base_url=ollama_url)
+    client = OllamaClient(base_url=ollama_url, timeout=timeout)
 
     try:
         ollama_version = await discover_ollama_version(client)

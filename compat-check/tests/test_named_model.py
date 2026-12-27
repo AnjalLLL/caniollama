@@ -53,3 +53,29 @@ def test_named_model_keeps_running_when_tags_request_fails():
 
     assert result.exit_code == 0, result.output
     assert "quant: unknown" in result.stdout
+
+
+@pytest.mark.parametrize("timeout", ["0", "-1", "nan", "inf"])
+def test_check_rejects_invalid_timeout(timeout):
+    result = CliRunner().invoke(app, ["check", "--timeout", timeout])
+    assert result.exit_code == 2
+    assert "timeout" in result.output.lower()
+
+
+def test_check_passes_timeout_to_client(monkeypatch):
+    from compat_check import cli
+
+    calls = []
+
+    def client(**kwargs):
+        calls.append(kwargs)
+        return object()
+
+    async def unanswered(_client):
+        raise RuntimeError("offline fixture")
+
+    monkeypatch.setattr(cli, "OllamaClient", client)
+    monkeypatch.setattr(cli, "discover_ollama_version", unanswered)
+    result = CliRunner().invoke(app, ["check", "--timeout", "75"])
+    assert result.exit_code == 1
+    assert calls[0]["timeout"] == 75

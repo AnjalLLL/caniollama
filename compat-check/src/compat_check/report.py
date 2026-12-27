@@ -44,4 +44,4 @@ def render_report(report: RunReport, console: Console | None = None) -> None:
 
     passed = sum(1 for r in report.results if r.outcome == CaseOutcome.STRUCTURED_PASS)
     total = len(report.results)
-    console.print(f"\n[bold]{passed}/{total}[/] cases returned structured tool calls.\n")
+    console.print(f"\n[bold]{passed}/{total}[/] cases passed.\n")

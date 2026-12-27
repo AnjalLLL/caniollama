@@ -121,7 +121,7 @@ qwen2.5-coder:7b (quant: Q4_K_M, ollama 0.5.7, suite 1)
 │ multiturn_tool_result    │ ⛔ rejected by backend│ -      │ Example backend rejection       │
 └──────────────────────────┴──────────────────────┴─────────┴────────────────────────────────┘
 
-2/4 cases returned structured tool calls.
+2/4 cases passed.
 ```
 
 The report includes these possible outcomes:

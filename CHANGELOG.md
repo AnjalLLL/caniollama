@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.8] - 2026-12-27
 ### Added
 - After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
 ### Changed
@@ -58,7 +60,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/AnjalLLL/caniollama/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/AnjalLLL/caniollama/compare/v0.1.4...v0.1.5

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from compat_registry.schemas.submission import SubmissionIn
+from compat_registry.schemas.submission import SubmissionIn, SubmissionRecord
 from compat_registry.storage.db_backend import PostgresStorageBackend, SQLiteStorageBackend
 from compat_registry.storage.file_backend import FileStorageBackend
 
@@ -56,3 +56,34 @@ async def test_for_model_filters_correctly(backend):
 
     empty = await backend.for_model("nonexistent:1b")
     assert empty == []
+
+
+@pytest.mark.asyncio
+async def test_file_backend_reads_pull_request_submission(tmp_path: Path):
+    backend = FileStorageBackend(tmp_path)
+    model_dir = backend.results_dir / "qwen2.5-coder_7b"
+    model_dir.mkdir()
+    path = model_dir / "report.json"
+    # data/schema.json accepts the submission payload and forbids an id.
+    payload = SAMPLE.model_dump_json()
+    path.write_text(payload, encoding="utf-8")
+
+    expected = SubmissionRecord(id="qwen2.5-coder_7b/report.json", **SAMPLE.model_dump())
+    assert await backend.all() == [expected]
+    assert await backend.for_model(SAMPLE.model_name) == [expected]
+    assert path.read_text(encoding="utf-8") == payload
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("invalid", ["{", "[]", '{"model_name": "partial"}'])
+async def test_file_backend_warns_and_keeps_valid_records(tmp_path: Path, caplog, invalid):
+    backend = FileStorageBackend(tmp_path)
+    stored = await backend.put(SAMPLE)
+    path = backend.results_dir / "qwen2.5-coder_7b" / "bad.json"
+    path.write_text(invalid, encoding="utf-8")
+
+    assert await backend.for_model(SAMPLE.model_name) == [stored]
+    assert "bad.json" in caplog.text
+    caplog.clear()
+    assert await backend.all() == [stored]
+    assert "bad.json" in caplog.text

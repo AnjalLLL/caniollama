@@ -8,8 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
 ### Changed
 - Registry: `GET /models/{model_name}` covers one test suite version instead of mixing them. It defaults to the newest one that isn't newer than the registry's own, accepts `?suite_version=` and returns `suite_version`.
-
 ### Fixed
+- The file registry now counts reports submitted by pull request without an `id` and warns when it skips an unreadable or invalid file.
 - Test suite 1.1.0: `multiturn_tool_result` passes a plain-text answer to the tool result and no longer passes a repeated tool call. The tool result is sent only if the model called the tool first.
 - Test suite 1.1.0: calling only irrelevant tools is reported as `wrong_tool` instead of a pass, and plain text where a call was expected as `no_tool_call` instead of `json_fallback`. The registry accepts both new outcomes.
 

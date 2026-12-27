@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- `caniollama check` now loads each model before timing the first case, so a slow start no longer counts against that case's timeout or latency.
 
 ## [0.1.8] - 2026-12-27
 ### Added

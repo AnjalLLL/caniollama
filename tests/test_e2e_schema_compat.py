@@ -5,6 +5,8 @@ submitted to compat-registry without schema mismatches. Since the two schemas
 are intentionally hand-mirrored (not shared), this test catches field drift.
 """
 
+import json
+import platform
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -17,20 +19,36 @@ registry_src = Path(__file__).parent.parent / "compat-registry" / "src"
 sys.path.insert(0, str(check_src))
 sys.path.insert(0, str(registry_src))
 
+from compat_check.discovery import current_os
 from compat_check.models import SubmissionPayload, CaseOutcome as CheckOutcome
-from compat_registry.schemas.submission import SubmissionIn, CaseOutcome as RegistryOutcome
+from compat_registry.schemas.submission import (
+    SubmissionIn,
+    CaseOutcome as RegistryOutcome,
+)
 
 
-def test_submission_payload_serializes_to_submission_in():
+@pytest.mark.parametrize(
+    ("system", "expected"),
+    [
+        ("Linux", "linux"),
+        ("Darwin", "macos"),
+        ("Windows", "windows"),
+        ("FreeBSD", "other"),
+    ],
+)
+def test_submission_payload_serializes_to_submission_in(
+    monkeypatch: pytest.MonkeyPatch, system: str, expected: str
+) -> None:
     """Verify that compat-check's SubmissionPayload can be deserialized as compat-registry's SubmissionIn."""
 
+    monkeypatch.setattr(platform, "system", lambda: system)
     # Create a sample payload as compat-check would
     payload = SubmissionPayload(
         model_name="qwen2.5-coder:7b",
         model_quantization="Q4_K_M",
         ollama_version="0.1.20",
         suite_version="1",
-        os="darwin",
+        os=current_os(),
         case_results={
             "structured_tool_call": CheckOutcome.STRUCTURED_PASS,
             "json_in_content": CheckOutcome.JSON_IN_CONTENT_FALLBACK,
@@ -53,8 +71,15 @@ def test_submission_payload_serializes_to_submission_in():
     assert submission.model_quantization == payload.model_quantization
     assert submission.ollama_version == payload.ollama_version
     assert submission.suite_version == payload.suite_version
-    assert submission.os == payload.os
+    assert submission.os == payload.os == expected
     assert len(submission.case_results) == len(payload.case_results)
+
+
+def test_os_values_match_the_file_schema() -> None:
+    file_schema = json.loads((registry_src.parent / "data" / "schema.json").read_text())
+    expected = set(file_schema["properties"]["os"]["enum"])
+    for model in (SubmissionPayload, SubmissionIn):
+        assert set(model.model_json_schema()["properties"]["os"]["enum"]) == expected
 
 
 def test_case_outcome_enums_match():

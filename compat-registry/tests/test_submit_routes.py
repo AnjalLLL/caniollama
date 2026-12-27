@@ -1,4 +1,5 @@
 import pytest
+from httpx import AsyncClient
 
 from compat_registry.config import settings
 from compat_registry.schemas.submission import SubmissionRecord
@@ -22,6 +23,18 @@ async def test_submit_rejects_missing_required_field(client):
     async with client as c:
         resp = await c.post("/submissions", json=bad)
     assert resp.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_submit_rejects_unknown_os_but_keeps_stored_records_readable(
+    client: AsyncClient,
+) -> None:
+    body = {**SAMPLE_SUBMISSION, "os": "Banana"}
+    async with client as c:
+        response = await c.post("/submissions", json=body)
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["body", "os"]
+    assert SubmissionRecord.model_validate({**body, "id": "stored"}).os == "Banana"
 
 
 @pytest.mark.asyncio

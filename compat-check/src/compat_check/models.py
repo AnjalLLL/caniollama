@@ -11,8 +11,23 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+OperatingSystem = Literal["linux", "macos", "windows", "other"]
+
+
+_OS_NAMES: dict[str, OperatingSystem] = {
+    "darwin": "macos",
+    "linux": "linux",
+    "macos": "macos",
+    "windows": "windows",
+}
+
+
+def normalize_os(name: str) -> OperatingSystem:
+    return _OS_NAMES.get(name.lower(), "other")
 
 
 class CaseOutcome(str, Enum):
@@ -52,7 +67,7 @@ class RunReport(BaseModel):
             model_quantization=self.model_quantization,
             ollama_version=self.ollama_version,
             suite_version=self.suite_version,
-            os=self.os_name,
+            os=normalize_os(self.os_name),
             case_results={r.case_id: r.outcome for r in self.results},
             timestamp=self.timestamp,
         )
@@ -65,6 +80,6 @@ class SubmissionPayload(BaseModel):
     model_quantization: str | None = None
     ollama_version: str
     suite_version: str
-    os: str
+    os: OperatingSystem
     case_results: dict[str, CaseOutcome]
     timestamp: datetime

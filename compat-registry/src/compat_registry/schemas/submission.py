@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -20,13 +20,11 @@ class CaseOutcome(str, Enum):
     TIMEOUT_OR_ERROR = "error"
 
 
-class SubmissionIn(BaseModel):
+class _SubmissionMetadata(BaseModel):
     model_name: str = Field(min_length=1, max_length=200)
     model_quantization: str | None = Field(default=None, max_length=50)
     ollama_version: str = Field(min_length=1, max_length=50)
     suite_version: str = Field(min_length=1, max_length=50)
-    os: str = Field(min_length=1, max_length=20)
-    case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(max_length=50)
     timestamp: datetime
 
     @field_validator("timestamp")
@@ -36,7 +34,13 @@ class SubmissionIn(BaseModel):
         return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-class SubmissionRecord(SubmissionIn):
+class SubmissionIn(_SubmissionMetadata):
+    os: Literal["linux", "macos", "windows", "other"]
+    case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(max_length=50)
+
+
+class SubmissionRecord(_SubmissionMetadata):
     id: str
-    # No size limits here: records stored before the limits existed must stay readable.
+    # Stored records can contain older OS values and case results beyond current limits.
+    os: str = Field(min_length=1, max_length=20)
     case_results: dict[str, CaseOutcome]

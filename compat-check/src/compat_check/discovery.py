@@ -5,6 +5,7 @@ from __future__ import annotations
 import platform
 from dataclasses import dataclass
 
+from compat_check.models import OperatingSystem, normalize_os
 from compat_check.ollama_client import OllamaClient
 
 
@@ -39,6 +40,5 @@ async def discover_ollama_version(client: OllamaClient) -> str:
     return await client.version()
 
 
-def current_os() -> str:
-    system = platform.system().lower()
-    return {"darwin": "macos", "linux": "linux", "windows": "windows"}.get(system, system)
+def current_os() -> OperatingSystem:
+    return normalize_os(platform.system())

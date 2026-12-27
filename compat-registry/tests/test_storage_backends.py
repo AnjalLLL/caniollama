@@ -87,3 +87,38 @@ async def test_file_backend_warns_and_keeps_valid_records(tmp_path: Path, caplog
     caplog.clear()
     assert await backend.all() == [stored]
     assert "bad.json" in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("backend", "database_url", "expected"),
+    [
+        ("file", None, "file"),
+        ("db", None, "sqlite"),
+        ("file", "postgresql://fixture.invalid/registry", "postgres"),
+    ],
+)
+def test_get_storage_selects_backend(monkeypatch, tmp_path, backend, database_url, expected):
+    from compat_registry.api import deps
+    from compat_registry.storage import db_backend
+
+    monkeypatch.setattr(deps.settings, "data_dir", tmp_path)
+    monkeypatch.setattr(deps.settings, "storage_backend", backend)
+    monkeypatch.setattr(deps.settings, "database_url", database_url)
+
+    def postgres(url):
+        assert url == database_url
+        return expected
+
+    monkeypatch.setattr(db_backend, "PostgresStorageBackend", postgres)
+    deps.get_storage.cache_clear()
+    try:
+        storage = deps.get_storage()
+        if expected == "file":
+            assert isinstance(storage, FileStorageBackend)
+        elif expected == "sqlite":
+            assert isinstance(storage, SQLiteStorageBackend)
+            assert (tmp_path / "registry.sqlite3").is_file()
+        else:
+            assert storage == expected
+    finally:
+        deps.get_storage.cache_clear()

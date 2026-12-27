@@ -23,7 +23,14 @@
       "propertyNames": { "maxLength": 100 },
       "additionalProperties": {
         "type": "string",
-        "enum": ["structured_pass", "json_fallback", "rejected", "error"]
+        "enum": [
+          "structured_pass",
+          "json_fallback",
+          "wrong_tool",
+          "no_tool_call",
+          "rejected",
+          "error"
+        ]
       }
     },
     "timestamp": { "type": "string", "format": "date-time" }

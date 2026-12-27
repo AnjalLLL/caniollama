@@ -50,6 +50,7 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 ```json
 {
   "model_name": "qwen2.5-coder:7b",
+  "suite_version": "1.0.0",
   "total_reports": 15,
   "first_seen": "2026-08-01T10:00:00Z",
   "last_seen": "2026-08-04T10:00:00Z",
@@ -63,6 +64,7 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 ```
 
 - `model_name`: Model identifier.
+- `suite_version`: Test-suite version the summary covers. It is the newest one with reports for the model that isn't newer than the registry's `current_suite_version`, unless the request selects another with `?suite_version=`.
 - `total_reports`: Number of reports included in the summary.
 - `first_seen` and `last_seen`: Earliest and latest submission timestamps. The schema allows null.
 - `per_quantization` and `per_ollama_version`: Report counts by quantization and Ollama version. Reports without a quantization are counted as `unknown`.
@@ -79,7 +81,7 @@ Returns registry-wide counts, the most tested model names, and the current suite
   "total_submissions": 156,
   "total_models": 23,
   "most_tested_models": ["qwen2.5-coder:7b"],
-  "current_suite_version": "1.0.0"
+  "current_suite_version": "1.1.0"
 }
 ```
 
@@ -178,8 +180,10 @@ Suggested interpretation:
 
 1. **`structured_pass`**: Model properly used the tool_calls field (best)
 2. **`json_fallback`**: Model generated tool call JSON but in content field (acceptable fallback)
-3. **`rejected`**: Backend rejected the tools parameter (incompatible)
-4. **`error`**: Timeout or other error (needs investigation)
+3. **`wrong_tool`**: Model called a tool that wasn't the right one, or repeated a call after its result
+4. **`no_tool_call`**: Model answered in plain text where a call was expected
+5. **`rejected`**: Backend rejected the tools parameter (incompatible)
+6. **`error`**: Timeout or other error (needs investigation)
 
 ### Sample Size
 

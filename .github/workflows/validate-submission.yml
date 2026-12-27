@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - run: pip install jsonschema
+      - run: pip install 'jsonschema[format-nongpl]'
       - name: Validate changed files and reject edits outside data/results
         env:
           BASE: origin/${{ github.base_ref }}
@@ -30,25 +30,8 @@ jobs:
             exit 1
           fi
           git diff --name-only --diff-filter=AM "$BASE"...HEAD -- 'compat-registry/data/results/**/*.json' > changed.txt
-          python - <<'PYEOF'
-          import json, sys
-          from pathlib import Path
-          from jsonschema import Draft7Validator
-
-          validator = Draft7Validator(json.loads(Path("compat-registry/data/schema.json").read_text()))
-          failed = False
-          for f in filter(None, Path("changed.txt").read_text().splitlines()):
-              try:
-                  data = json.loads(Path(f).read_text())
-              except json.JSONDecodeError as exc:
-                  print(f"::error file={f}::Invalid JSON: {exc}")
-                  failed = True
-                  continue
-              errors = list(validator.iter_errors(data))
-              for e in errors:
-                  print(f"::error file={f}::{e.message}")
-              failed |= bool(errors)
-              if not errors:
-                  print(f"OK: {f}")
-          sys.exit(1 if failed else 0)
-          PYEOF
+          if [ -s changed.txt ]; then
+            while IFS= read -r file; do
+              python scripts/validate_submission.py "$file"
+            done < changed.txt
+          fi

@@ -14,6 +14,16 @@ uvx caniollama check --submit
 
 This populates the public registry and helps the community make informed model choices.
 
+To submit a result by pull request, add one JSON report under
+`compat-registry/data/results/<model>/`, replacing `/` and `:` in the model
+name with underscores (for example, `zed:1b` becomes `zed_1b`).
+Use the [registry format](docs/registry/data-format.md) with a timezone-qualified
+timestamp and at least one case result. Check the file from the repository root:
+
+```bash
+uv run --with 'jsonschema[format-nongpl]' python scripts/validate_submission.py compat-registry/data/results/zed_1b/report.json
+```
+
 ### 2. Report Issues
 
 Found a bug or compatibility problem? [Open an issue](https://github.com/AnjalLLL/caniollama/issues/new) with:

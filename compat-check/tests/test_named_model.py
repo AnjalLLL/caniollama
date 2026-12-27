@@ -40,6 +40,35 @@ def test_named_model_reports_quantization(model, quantization):
     assert f"quant: {quantization}" in result.stdout
 
 
+@pytest.mark.parametrize("explicit", [False, True])
+def test_check_all_skips_models_without_completion(explicit):
+    with respx.mock:
+        respx.get("http://ollama.test/api/version").respond(json={"version": "0.6.2"})
+        respx.get("http://ollama.test/api/tags").respond(
+            json={
+                "models": [
+                    {"name": "embed:latest", "capabilities": ["embedding"]},
+                    {"name": "chat:latest", "capabilities": ["completion"]},
+                    {"name": "legacy:latest"},
+                ],
+            }
+        )
+        chat = respx.post("http://ollama.test/api/chat").respond(
+            json={"message": {"role": "assistant", "content": ""}}
+        )
+        args = ["check", "--ollama-url", "http://ollama.test", "--no-submit"]
+        if explicit:
+            args.insert(1, "embed:latest")
+        result = CliRunner().invoke(app, args)
+
+    assert result.exit_code == 0, result.output
+    import json
+
+    names = {json.loads(call.request.content)["model"] for call in chat.calls}
+    assert names == ({"embed:latest"} if explicit else {"chat:latest", "legacy:latest"})
+    assert ("Skipping embed:latest" in result.output) is not explicit
+
+
 def test_named_model_keeps_running_when_tags_request_fails():
     with respx.mock:
         respx.get("http://ollama.test/api/version").respond(json={"version": "0.6.2"})
@@ -53,29 +82,3 @@ def test_named_model_keeps_running_when_tags_request_fails():
 
     assert result.exit_code == 0, result.output
     assert "quant: unknown" in result.stdout
-
-
-@pytest.mark.parametrize("explicit", [False, True])
-def test_check_all_skips_models_without_completion(explicit):
-    with respx.mock:
-        respx.get("http://ollama.test/api/version").respond(json={"version": "0.6.2"})
-        respx.get("http://ollama.test/api/tags").respond(json={
-            "models": [
-                {"name": "embed:latest", "capabilities": ["embedding"]},
-                {"name": "chat:latest", "capabilities": ["completion"]},
-                {"name": "legacy:latest"},
-            ],
-        })
-        chat = respx.post("http://ollama.test/api/chat").respond(
-            json={"message": {"role": "assistant", "content": ""}}
-        )
-        args = ["check", "--ollama-url", "http://ollama.test", "--no-submit"]
-        if explicit:
-            args.insert(1, "embed:latest")
-        result = CliRunner().invoke(app, args)
-
-    assert result.exit_code == 0, result.output
-    import json
-    names = {json.loads(call.request.content)["model"] for call in chat.calls}
-    assert names == ({"embed:latest"} if explicit else {"chat:latest", "legacy:latest"})
-    assert ("Skipping embed:latest" in result.output) is not explicit

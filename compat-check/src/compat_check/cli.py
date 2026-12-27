@@ -104,7 +104,9 @@ async def _check_async(
         targets = []
         for item in discovered:
             if item.capabilities is not None and "completion" not in item.capabilities:
-                console.print("Skipping", item.name, "because it has no completion capability.", markup=False)
+                console.print(
+                    "Skipping", item.name, "because it has no completion capability.", markup=False
+                )
                 continue
             targets.append((item.name, item.quantization))
         if not targets:

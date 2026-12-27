@@ -47,7 +47,7 @@ def test_render_report_includes_all_outcomes(
         if result.latency_ms is not None:
             assert "25 ms" in row
             assert "synthetic result" in row
-    assert "1/6 cases returned structured tool calls." in output
+    assert "1/6 cases passed." in output
 
 
 def test_render_report_escapes_ollama_error_markup() -> None:

@@ -111,7 +111,16 @@ async def _check_async(
         if not discovered:
             console.print("[yellow]No locally pulled models found.[/]")
             raise typer.Exit(code=0)
-        targets = [(m.name, m.quantization) for m in discovered]
+        targets = []
+        for item in discovered:
+            if item.capabilities is not None and "completion" not in item.capabilities:
+                console.print(
+                    "Skipping", item.name, "because it has no completion capability.", markup=False
+                )
+                continue
+            targets.append((item.name, item.quantization))
+        if not targets:
+            raise typer.Exit(code=0)
 
     any_missing = False
     checked_suite_version = False

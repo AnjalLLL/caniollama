@@ -5,6 +5,7 @@ except as the reduced SubmissionPayload (see models.py)."""
 from __future__ import annotations
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from compat_check.models import CaseOutcome, RunReport
@@ -37,7 +38,7 @@ def render_report(report: RunReport, console: Console | None = None) -> None:
     for result in report.results:
         label, icon = _OUTCOME_STYLE[result.outcome]
         latency = f"{result.latency_ms} ms" if result.latency_ms is not None else "-"
-        table.add_row(result.case_id, f"{icon} {label}", latency, result.detail or "")
+        table.add_row(result.case_id, f"{icon} {label}", latency, escape(result.detail or ""))
 
     console.print(table)
 

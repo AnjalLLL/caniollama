@@ -41,10 +41,30 @@ def build_model_list(records: list[SubmissionRecord]) -> list[ModelListEntry]:
     return sorted(entries, key=lambda e: e.total_reports, reverse=True)
 
 
-def build_model_summary(model_name: str, records: list[SubmissionRecord]) -> ModelCompatSummary:
+def build_model_summary(
+    model_name: str,
+    records: list[SubmissionRecord],
+    current_suite_version: str,
+    suite_version: str | None = None,
+) -> ModelCompatSummary:
+    """Summarizes the reports of one suite version. A pass under one suite isn't
+    comparable to another's.
+
+    By default this is the newest version the model has reports for that isn't newer than
+    `current_suite_version`. Submissions can claim any version, so a made-up newer one
+    must not hide the real results. It's used only if there is nothing else."""
+
+    if suite_version is None and records:
+        versions = {r.suite_version for r in records}
+        newest_allowed = _suite_version_key(current_suite_version)
+        known = {v for v in versions if _suite_version_key(v) <= newest_allowed}
+        suite_version = max(known or versions, key=_suite_version_key)
+    records = [r for r in records if r.suite_version == suite_version]
+
     if not records:
         return ModelCompatSummary(
             model_name=model_name,
+            suite_version=suite_version,
             total_reports=0,
             first_seen=None,
             last_seen=None,
@@ -77,6 +97,7 @@ def build_model_summary(model_name: str, records: list[SubmissionRecord]) -> Mod
 
     return ModelCompatSummary(
         model_name=model_name,
+        suite_version=suite_version,
         total_reports=len(records),
         first_seen=timestamps[0],
         last_seen=timestamps[-1],

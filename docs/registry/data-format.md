@@ -9,7 +9,7 @@ repos' release cycles stay fully decoupled.
   "model_name": "qwen2.5-coder:7b",
   "model_quantization": "q4_K_M",
   "ollama_version": "0.6.2",
-  "suite_version": "1.0.0",
+  "suite_version": "1.1.0",
   "os": "linux",
   "case_results": {
     "single_tool_basic": "structured_pass",
@@ -35,10 +35,14 @@ repos' release cycles stay fully decoupled.
 
 ## Outcome values
 
-- `structured_pass` -- native `tool_calls` field returned
+- `structured_pass` -- the expected tool called in the native `tool_calls` field, or a text answer where no call is
+  expected (`no_tools_needed_control`, and `multiturn_tool_result` after the tool result)
 - `json_fallback` -- tool-call intent present but only as JSON-shaped text in `content`
+- `wrong_tool` -- native `tool_calls` field returned, but without the expected tool, or a repeated
+  call in `multiturn_tool_result` after the tool result
+- `no_tool_call` -- a plain-text answer where a tool call was expected
 - `rejected` -- Ollama returned a 4xx because `tools` was included in the request
-- `error` -- timeout or an unclassifiable failure
+- `error` -- timeout, an empty response, or an unclassifiable failure
 
 ## What is never in this payload
 

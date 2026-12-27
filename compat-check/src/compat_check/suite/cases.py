@@ -43,6 +43,8 @@ class TestCase:
     description: str
     messages: list[dict[str, Any]]
     tools: list[dict[str, Any]]
+    # Name of the tool the model should call, where a call is expected.
+    expected_tool: str | None = None
     # If True, the correct behavior is to NOT call a tool -- used to catch
     # models that over-eagerly call tools even when none are needed.
     expects_no_tool_call: bool = False
@@ -55,12 +57,14 @@ CASES: list[TestCase] = [
         description="One relevant tool, unambiguous prompt -- baseline structured call.",
         messages=[{"role": "user", "content": "What is the weather in Tokyo?"}],
         tools=[_GET_WEATHER_TOOL],
+        expected_tool="get_weather",
     ),
     TestCase(
         case_id="multi_tool_5x",
         description="Five tools offered, only one relevant -- tests selection under noise.",
         messages=[{"role": "user", "content": "What is the weather in Nairobi?"}],
         tools=[_GET_WEATHER_TOOL, *_EXTRA_TOOLS],
+        expected_tool="get_weather",
     ),
     TestCase(
         case_id="no_tools_needed_control",
@@ -79,6 +83,7 @@ CASES: list[TestCase] = [
             {"role": "user", "content": "What is the weather in Oslo?"},
         ],
         tools=[_GET_WEATHER_TOOL],
+        expected_tool="get_weather",
         multiturn_followup={
             "role": "tool",
             "content": '{"city": "Oslo", "condition": "cloudy", "temp_c": 8}',

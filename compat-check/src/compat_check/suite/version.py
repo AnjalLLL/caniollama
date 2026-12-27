@@ -5,4 +5,4 @@ Every submitted result is tagged with this so a 'pass' under an old, looser
 suite is never silently compared against a 'pass' under a newer, stricter one.
 """
 
-SUITE_VERSION = "1.0.0"
+SUITE_VERSION = "1.1.0"

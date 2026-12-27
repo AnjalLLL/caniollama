@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 ### Added
 - After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
+### Fixed
+- The file registry now counts reports submitted by pull request without an `id` and warns when it skips an unreadable or invalid file.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed

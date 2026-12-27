@@ -64,4 +64,5 @@ class FileStorageBackend:
 
     async def for_model(self, model_name: str) -> list[SubmissionRecord]:
         model_dir = self.results_dir / _safe_dirname(model_name)
-        return self._read_records(model_dir.glob("*.json"))
+        records = self._read_records(model_dir.glob("*.json"))
+        return [record for record in records if record.model_name == model_name]

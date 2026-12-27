@@ -48,3 +48,25 @@ def test_render_report_includes_all_outcomes(
             assert "25 ms" in row
             assert "synthetic result" in row
     assert "1/6 cases returned structured tool calls." in output
+
+
+def test_render_report_escapes_ollama_error_markup() -> None:
+    result = CaseResult(
+        case_id="case-error",
+        outcome=CaseOutcome.TIMEOUT_OR_ERROR,
+        detail="HTTP 400: [bold]model does not support chat[/]",
+    )
+    report = RunReport(
+        model_name="test-model",
+        model_quantization=None,
+        ollama_version="0.1.0",
+        suite_version="1",
+        os_name="test-os",
+        results=[result],
+    )
+    console = Console(file=StringIO(), record=True, width=120, color_system=None)
+
+    render_report(report, console)
+
+    row = next(line for line in console.export_text().splitlines() if "case-error" in line)
+    assert "[bold]model does not support chat[/]" in row

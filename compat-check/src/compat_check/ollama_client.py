@@ -72,7 +72,17 @@ class OllamaClient:
                 # Ollama also 400s for other reasons, e.g. "does not support chat" (embedding models).
                 if tools and status == 400 and "does not support tools" in body:
                     raise OllamaRejected(status, body) from exc
-                raise OllamaError(str(exc)) from exc
+                try:
+                    error_body = exc.response.json()
+                except ValueError:
+                    error_body = None
+                detail = error_body.get("error") if isinstance(error_body, dict) else None
+                message = (
+                    f"HTTP {status}: {detail}"
+                    if isinstance(detail, str) and detail.strip()
+                    else f"HTTP {status}"
+                )
+                raise OllamaError(message) from exc
             except httpx.RequestError as exc:
                 raise OllamaError(str(exc)) from exc
 

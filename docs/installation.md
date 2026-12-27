@@ -14,6 +14,8 @@ uvx caniollama check
 pipx run caniollama check
 ```
 
+Use `uvx caniollama check --timeout 90` on a slow machine to allow 90 seconds per Ollama request. Without the option, the CLI uses `CANIOLLAMA_TIMEOUT` or defaults to 30 seconds.
+
 These commands download and run the latest version automatically.
 
 ### Permanent Installation

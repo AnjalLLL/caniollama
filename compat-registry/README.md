@@ -28,7 +28,9 @@ Then visit `http://localhost:8000/docs` for the interactive OpenAPI UI.
 
 Phase 2 MVP (current default): flat JSON files under `data/results/`, validated and
 merged via PR (see `.github/workflows/validate-submission.yml`). No server-side database
-required.
+required. Pull request submissions omit `id` as required by [the schema](data/schema.json).
+The file backend uses the path relative to `data/results/` as their ID without changing
+the file. It keeps IDs already stored by the API and logs a warning for each file it skips.
 
 Phase 3+: set `COMPAT_REGISTRY_STORAGE_BACKEND=db` to switch to the SQLite-backed
 implementation in `storage/db_backend.py`. Both backends implement the same

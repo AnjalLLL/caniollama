@@ -5,6 +5,7 @@ except as the reduced SubmissionPayload (see models.py)."""
 from __future__ import annotations
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from compat_check.models import CaseOutcome, RunReport
@@ -12,6 +13,8 @@ from compat_check.models import CaseOutcome, RunReport
 _OUTCOME_STYLE = {
     CaseOutcome.STRUCTURED_PASS: ("[bold green]structured pass[/]", "✅"),
     CaseOutcome.JSON_IN_CONTENT_FALLBACK: ("[yellow]json fallback[/]", "⚠️"),
+    CaseOutcome.WRONG_TOOL: ("[yellow]wrong tool[/]", "⚠️"),
+    CaseOutcome.NO_TOOL_CALL: ("[yellow]no tool call[/]", "⚠️"),
     CaseOutcome.REJECTED_BY_BACKEND: ("[bold red]rejected by backend[/]", "⛔"),
     CaseOutcome.TIMEOUT_OR_ERROR: ("[red]error / timeout[/]", "❌"),
 }
@@ -35,10 +38,10 @@ def render_report(report: RunReport, console: Console | None = None) -> None:
     for result in report.results:
         label, icon = _OUTCOME_STYLE[result.outcome]
         latency = f"{result.latency_ms} ms" if result.latency_ms is not None else "-"
-        table.add_row(result.case_id, f"{icon} {label}", latency, result.detail or "")
+        table.add_row(result.case_id, f"{icon} {label}", latency, escape(result.detail or ""))
 
     console.print(table)
 
     passed = sum(1 for r in report.results if r.outcome == CaseOutcome.STRUCTURED_PASS)
     total = len(report.results)
-    console.print(f"\n[bold]{passed}/{total}[/] cases returned structured tool calls.\n")
+    console.print(f"\n[bold]{passed}/{total}[/] cases passed.\n")

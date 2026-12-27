@@ -52,7 +52,24 @@ def score_response(case: TestCase, response: dict[str, Any]) -> CaseOutcome:
         return CaseOutcome.STRUCTURED_PASS  # correctly answered without calling a tool
 
     if tool_calls:
-        return CaseOutcome.STRUCTURED_PASS
+        # One call to the right tool is enough. Its arguments are out of scope.
+        called = {call.get("function", {}).get("name") for call in tool_calls}
+        if case.expected_tool in called:
+            return CaseOutcome.STRUCTURED_PASS
+        return CaseOutcome.WRONG_TOOL
     if _content_looks_like_tool_call_json(content):
         return CaseOutcome.JSON_IN_CONTENT_FALLBACK
-    return CaseOutcome.JSON_IN_CONTENT_FALLBACK if content else CaseOutcome.TIMEOUT_OR_ERROR
+    return CaseOutcome.NO_TOOL_CALL if content.strip() else CaseOutcome.TIMEOUT_OR_ERROR
+
+
+def score_tool_result_response(response: dict[str, Any]) -> CaseOutcome:
+    """Scores the reply to a completed tool call. The result is already in the
+    conversation, so the right move is a text answer, not another call."""
+    message = response.get("message", {})
+    content = message.get("content", "") or ""
+
+    if message.get("tool_calls"):
+        return CaseOutcome.WRONG_TOOL  # looping: no tool was wanted here
+    if _content_looks_like_tool_call_json(content):
+        return CaseOutcome.JSON_IN_CONTENT_FALLBACK
+    return CaseOutcome.STRUCTURED_PASS if content.strip() else CaseOutcome.TIMEOUT_OR_ERROR

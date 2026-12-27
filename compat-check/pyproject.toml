@@ -1,10 +1,19 @@
 [project]
 name = "caniollama"
-version = "0.1.7"
+version = "0.1.8"
 description = "Standardized compatibility checker for local Ollama model tool-calling support"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
+keywords = ["ollama", "llm", "tool-calling", "compatibility", "cli"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
 authors = [{ name = "caniollama contributors" }]
 dependencies = [
     "httpx>=0.27",
@@ -17,6 +26,8 @@ dependencies = [
 caniollama = "compat_check.cli:app"
 
 [project.urls]
+Documentation = "https://anjallll.github.io/caniollama/"
+Changelog = "https://github.com/AnjalLLL/caniollama/blob/main/CHANGELOG.md"
 Homepage = "https://github.com/AnjalLLL/caniollama"
 Repository = "https://github.com/AnjalLLL/caniollama"
 Issues = "https://github.com/AnjalLLL/caniollama/issues"

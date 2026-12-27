@@ -16,10 +16,12 @@ from pydantic import BaseModel, Field
 
 
 class CaseOutcome(str, Enum):
-    """The three real-world answers to 'does tool calling work', plus a bucket for errors."""
+    """The real-world answers to 'does tool calling work', plus a bucket for errors."""
 
     STRUCTURED_PASS = "structured_pass"            # category 1: native tool_calls field
     JSON_IN_CONTENT_FALLBACK = "json_fallback"      # category 2: intent, but shoved into content
+    WRONG_TOOL = "wrong_tool"                       # native call, but to a tool that wasn't wanted
+    NO_TOOL_CALL = "no_tool_call"                   # plain text where a call was expected
     REJECTED_BY_BACKEND = "rejected"                # category 3: backend 400s on `tools`
     TIMEOUT_OR_ERROR = "error"
 

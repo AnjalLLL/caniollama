@@ -4,10 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
+
+## [0.1.8] - 2026-12-27
 ### Added
 - After a successful submission, `caniollama check` suggests an upgrade if the registry uses a newer test suite.
 ### Changed
-- Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
+- Registry: `GET /models/{model_name}` covers one test suite version instead of mixing them. It defaults to the newest one that isn't newer than the registry's own, accepts `?suite_version=` and returns `suite_version`.
+### Fixed
+- The file registry now counts reports submitted by pull request without an `id` and warns when it skips an unreadable or invalid file.
+- Test suite 1.1.0: `multiturn_tool_result` passes a plain-text answer to the tool result and no longer passes a repeated tool call. The tool result is sent only if the model called the tool first.
+- Test suite 1.1.0: calling only irrelevant tools is reported as `wrong_tool` instead of a pass, and plain text where a call was expected as `no_tool_call` instead of `json_fallback`. The registry accepts both new outcomes.
 
 ## [0.1.7] - 2026-12-23
 ### Fixed
@@ -54,7 +62,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/AnjalLLL/caniollama/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/AnjalLLL/caniollama/compare/v0.1.4...v0.1.5

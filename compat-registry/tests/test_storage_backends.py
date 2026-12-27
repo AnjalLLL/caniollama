@@ -59,6 +59,16 @@ async def test_for_model_filters_correctly(backend):
 
 
 @pytest.mark.asyncio
+async def test_file_backend_for_model_ignores_records_from_colliding_folder(tmp_path: Path):
+    backend = FileStorageBackend(tmp_path)
+    first = await backend.put(SAMPLE.model_copy(update={"model_name": "a/b:c"}))
+    second = await backend.put(SAMPLE.model_copy(update={"model_name": "a:b/c"}))
+
+    assert await backend.for_model("a/b:c") == [first]
+    assert await backend.for_model("a:b/c") == [second]
+
+
+@pytest.mark.asyncio
 async def test_file_backend_reads_pull_request_submission(tmp_path: Path):
     backend = FileStorageBackend(tmp_path)
     model_dir = backend.results_dir / "qwen2.5-coder_7b"

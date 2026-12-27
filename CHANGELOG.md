@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- Registry: `GET /models/{model_name}` only returns submissions for that model when two model names map to the same results folder (for example `a/b:c` and `a:b/c`).
 
 ## [0.1.8] - 2026-12-27
 ### Added

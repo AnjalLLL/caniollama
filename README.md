@@ -128,6 +128,8 @@ The report includes these possible outcomes:
 
 - `structured pass` — Native structured tool call.
 - `json fallback` — Tool JSON returned in content.
+- `wrong_tool` — The model called only the wrong tool, or repeated a call after its result.
+- `no_tool_call` — The model returned plain text where a tool call was expected.
 - `rejected by backend` — Backend rejected the tools request.
 - `error / timeout` — Request timed out or encountered an error.
 

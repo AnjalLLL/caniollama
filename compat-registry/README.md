@@ -24,6 +24,8 @@ Then visit `http://localhost:8000/docs` for the interactive OpenAPI UI.
 - `GET /stats` -- registry-wide totals.
 - `GET /health`, `GET /version`.
 
+The registry accepts `wrong_tool` and `no_tool_call` outcomes from test suite 1.1.0. Both are failed cases. See the [outcome definitions](https://anjallll.github.io/caniollama/registry/data-format/).
+
 ## Storage
 
 Phase 2 MVP (current default): flat JSON files under `data/results/`, validated and

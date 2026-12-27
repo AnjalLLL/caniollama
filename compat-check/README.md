@@ -16,12 +16,15 @@ uvx caniollama check
 ## What it does
 
 Runs a small, fixed test suite against a locally running Ollama instance and classifies
-the result into one of three real answers:
+each case by what the model and backend returned:
 
 1. **Structured pass** -- the model returns a proper `tool_calls` field.
 2. **JSON-in-content fallback** -- the model knows tool calling exists but emits the
    intent as JSON-shaped text instead of the structured field.
-3. **Rejected by backend** -- Ollama 400s the moment `tools` is included.
+3. **Rejected by backend** -- Ollama rejects the request with tools.
+4. **Wrong tool** (`wrong_tool`) -- the model called only other tools or repeated a call after its result.
+5. **No tool call** (`no_tool_call`) -- the model returned plain text where a tool call was expected.
+6. **Error or timeout** -- the request failed or exceeded its time limit.
 
 After a run, you'll be asked -- every time, explicitly -- whether to submit the result
 (metadata only: model name, quantization, Ollama version, pass/fail per case) to the

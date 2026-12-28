@@ -57,8 +57,18 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
   "per_quantization": {"q4_K_M": 15},
   "per_ollama_version": {"0.6.2": 10, "0.6.3": 5},
   "pass_rate_by_case": [
-    {"case_id": "multi_tool_5x", "pass_rate": 0.8, "total_reports": 15},
-    {"case_id": "single_tool_basic", "pass_rate": 0.9333, "total_reports": 15}
+    {
+      "case_id": "multi_tool_5x",
+      "pass_rate": 0.8,
+      "total_reports": 15,
+      "outcomes": {"structured_pass": 12, "json_fallback": 3}
+    },
+    {
+      "case_id": "single_tool_basic",
+      "pass_rate": 0.9333,
+      "total_reports": 15,
+      "outcomes": {"structured_pass": 14, "rejected": 1}
+    }
   ]
 }
 ```
@@ -69,6 +79,8 @@ Returns a compatibility summary, or `404 Not Found` if the model has no reports.
 - `first_seen` and `last_seen`: Earliest and latest submission timestamps. The schema allows null.
 - `per_quantization` and `per_ollama_version`: Report counts by quantization and Ollama version. Reports without a quantization are counted as `unknown`.
 - `pass_rate_by_case`: One entry per reported case. Each has a `case_id`, the fraction of reports for that case with a `structured_pass` outcome in `pass_rate`, and the number of reports for that case in `total_reports`.
+
+The `outcomes` object counts each [outcome type](#outcome-types) reported for that case in the selected suite version. Missing keys mean zero. In the example, 12 of 15 reports passed `multi_tool_5x`. The other three returned tool calls as JSON in the text response.
 
 Treat a 404 as unknown compatibility.
 
@@ -127,7 +139,12 @@ interface ModelSummary {
   last_seen: string | null;
   per_quantization: Record<string, number>;
   per_ollama_version: Record<string, number>;
-  pass_rate_by_case: { case_id: string; pass_rate: number; total_reports: number }[];
+  pass_rate_by_case: {
+    case_id: string;
+    pass_rate: number;
+    total_reports: number;
+    outcomes: Record<string, number>;
+  }[];
 }
 
 async function getModelCompatibility(

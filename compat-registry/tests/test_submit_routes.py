@@ -60,6 +60,37 @@ async def test_model_summary_can_select_a_suite_version(client, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_model_summary_counts_outcomes_per_case(client):
+    reports = [
+        ("1.0.0", {"multi_tool_5x": "rejected"}),
+        ("1.1.0", {"multi_tool_5x": "json_fallback", "single_tool_basic": "no_tool_call"}),
+        ("1.1.0", {"multi_tool_5x": "json_fallback"}),
+        ("1.1.0", {"multi_tool_5x": "structured_pass"}),
+    ]
+    async with client as c:
+        for version, results in reports:
+            body = {**SAMPLE_SUBMISSION, "suite_version": version, "case_results": results}
+            assert (await c.post("/submissions", json=body)).status_code == 201
+        path = f"/models/{SAMPLE_SUBMISSION['model_name']}"
+        resp = await c.get(path, params={"suite_version": "1.1.0"})
+
+    assert resp.json()["pass_rate_by_case"] == [
+        {
+            "case_id": "multi_tool_5x",
+            "pass_rate": 0.3333,
+            "total_reports": 3,
+            "outcomes": {"structured_pass": 1, "json_fallback": 2},
+        },
+        {
+            "case_id": "single_tool_basic",
+            "pass_rate": 0.0,
+            "total_reports": 1,
+            "outcomes": {"no_tool_call": 1},
+        },
+    ]
+
+
+@pytest.mark.asyncio
 async def test_health_and_version(client):
     async with client as c:
         health = await c.get("/health")

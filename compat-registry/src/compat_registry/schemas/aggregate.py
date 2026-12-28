@@ -4,6 +4,8 @@ from datetime import datetime
 
 from pydantic import BaseModel
 
+from compat_registry.schemas.submission import CaseOutcome
+
 
 class ModelListEntry(BaseModel):
     model_name: str
@@ -16,6 +18,7 @@ class CasePassRate(BaseModel):
     case_id: str
     pass_rate: float
     total_reports: int
+    outcomes: dict[CaseOutcome, int]
 
 
 class ModelCompatSummary(BaseModel):

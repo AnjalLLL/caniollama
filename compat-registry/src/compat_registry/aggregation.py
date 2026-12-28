@@ -76,22 +76,22 @@ def build_model_summary(
     per_quant = Counter(r.model_quantization or "unknown" for r in records)
     per_version = Counter(r.ollama_version for r in records)
 
-    case_totals: dict[str, int] = defaultdict(int)
-    case_passes: dict[str, int] = defaultdict(int)
+    case_outcomes: dict[str, Counter[CaseOutcome]] = defaultdict(Counter)
     for record in records:
         for case_id, outcome in record.case_results.items():
-            case_totals[case_id] += 1
-            if outcome == CaseOutcome.STRUCTURED_PASS:
-                case_passes[case_id] += 1
+            case_outcomes[case_id][outcome] += 1
 
-    pass_rates = [
-        CasePassRate(
-            case_id=case_id,
-            pass_rate=round(case_passes.get(case_id, 0) / total, 4) if total else 0.0,
-            total_reports=total,
+    pass_rates = []
+    for case_id, outcomes in sorted(case_outcomes.items()):
+        total = outcomes.total()
+        pass_rates.append(
+            CasePassRate(
+                case_id=case_id,
+                pass_rate=round(outcomes[CaseOutcome.STRUCTURED_PASS] / total, 4),
+                total_reports=total,
+                outcomes=outcomes,
+            )
         )
-        for case_id, total in sorted(case_totals.items())
-    ]
 
     timestamps = sorted(r.timestamp for r in records)
 

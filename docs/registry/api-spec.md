@@ -19,6 +19,10 @@ quantization and by Ollama version, plus per-test-case pass rates. `404` if the 
 has no reports yet. `model_name` may contain a `:` tag (e.g. `qwen2.5-coder:7b`) and is
 matched via a path-type parameter to support that.
 
+Each entry in `pass_rate_by_case` includes an `outcomes` object that counts the results
+reported for that case. Only observed outcomes appear. Their counts sum to the case's
+`total_reports`, and only `structured_pass` counts toward `pass_rate`.
+
 Results from different test suite versions are never combined. By default the summary
 covers the newest suite version the model has reports for that isn't newer than the
 registry's `current_suite_version`. `POST /submissions` accepts any version, so this keeps

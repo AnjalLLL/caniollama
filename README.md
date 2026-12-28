@@ -19,8 +19,10 @@ A CLI tool that tests whether Ollama models properly support tool/function calli
 
 1. ✅ **Native support** - Uses proper `tool_calls` field
 2. 🟡 **Fallback mode** - Generates tool JSON in content
-3. ❌ **Rejected** - Backend refuses tools parameter
-4. ⚠️ **Error** - Timeouts or other failures
+3. 🔀 **Wrong tool** - Calls only the wrong tool, or repeats a call after its result
+4. 💬 **No tool call** - Returns plain text where a tool call was expected
+5. ❌ **Rejected** - Backend refuses tools parameter
+6. ⚠️ **Error** - Timeouts or other failures
 
 Results can be optionally submitted to a public registry for community benefit.
 
@@ -128,8 +130,8 @@ The report includes these possible outcomes:
 
 - `structured pass` — Native structured tool call.
 - `json fallback` — Tool JSON returned in content.
-- `wrong_tool` — The model called only the wrong tool, or repeated a call after its result.
-- `no_tool_call` — The model returned plain text where a tool call was expected.
+- `wrong tool` — The model called only the wrong tool, or repeated a call after its result.
+- `no tool call` — The model returned plain text where a tool call was expected.
 - `rejected by backend` — Backend rejected the tools request.
 - `error / timeout` — Request timed out or encountered an error.
 

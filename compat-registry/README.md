@@ -1,6 +1,6 @@
 # compat-registry
 
-The open, vendor-neutral registry behind [caniollama](https://github.com/caniollama/caniollama):
+The open, vendor-neutral registry behind [caniollama](https://github.com/AnjalLLL/caniollama):
 a continuously-updated answer to "does this local Ollama model actually support tool calling?"
 
 Not owned by any one tool-builder's project -- that neutrality is the point.

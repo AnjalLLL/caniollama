@@ -1,7 +1,8 @@
 import pytest
+from pydantic import ValidationError
 
 from compat_registry.config import settings
-from compat_registry.schemas.submission import SubmissionRecord
+from compat_registry.schemas.submission import SubmissionIn, SubmissionRecord
 from tests.conftest import SAMPLE_SUBMISSION
 
 
@@ -112,3 +113,32 @@ async def test_rate_limit_client_ip(client, monkeypatch, trusted, header, expect
                 headers={"X-Forwarded-For": header.format(i=i)},
             )
     assert resp.status_code == expected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("os_name", ["linux", "macos", "windows", "other"])
+async def test_submit_accepts_documented_os_values(client, os_name):
+    async with client as c:
+        resp = await c.post("/submissions", json={**SAMPLE_SUBMISSION, "os": os_name})
+    assert resp.status_code == 201
+    assert resp.json()["os"] == os_name
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("os_name", ["Banana", "darwin", "", "linux\n", "x" * 21])
+async def test_submit_rejects_unknown_os_values(client, os_name):
+    async with client as c:
+        resp = await c.post("/submissions", json={**SAMPLE_SUBMISSION, "os": os_name})
+    assert resp.status_code == 422
+
+
+def test_submission_in_validates_os():
+    assert SubmissionIn(**{**SAMPLE_SUBMISSION, "os": "other"}).os.value == "other"
+    with pytest.raises(ValidationError):
+        SubmissionIn(**{**SAMPLE_SUBMISSION, "os": "FreeBSD"})
+
+
+@pytest.mark.parametrize("os_name", ["FreeBSD", "Banana"])
+def test_stored_records_with_unknown_os_stay_readable(os_name):
+    record = SubmissionRecord(id="stored-before-validation", **{**SAMPLE_SUBMISSION, "os": os_name})
+    assert record.os == os_name

@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 
 import httpx
 import pytest
@@ -39,9 +40,53 @@ def mock_ollama(router, models):
     router.get(f"{OLLAMA_URL}/api/tags").respond(
         json={"models": [{"name": model} for model in models]}
     )
+    router.post(f"{OLLAMA_URL}/api/generate").respond(json={"done": True})
     return router.post(f"{OLLAMA_URL}/api/chat").respond(
         json={"message": {"role": "assistant", "content": ""}}
     )
+
+
+@pytest.mark.parametrize(("timeout", "load_timeout"), [(20, 120), (180, 180)])
+def test_check_loads_model_outside_first_case_latency(timeout, load_timeout):
+    with respx.mock as router, patch("compat_check.suite.runner.time") as clock:
+        clock.monotonic.return_value = 0
+
+        def load(request):
+            assert not chats.called
+            clock.monotonic.return_value += 45
+            return httpx.Response(200, json={"done": True})
+
+        def chat(request):
+            clock.monotonic.return_value += 0.625
+            return httpx.Response(200, json={"message": {"role": "assistant", "content": ""}})
+
+        chats = mock_ollama(router, MODELS).mock(side_effect=chat)
+        loads = router.post(f"{OLLAMA_URL}/api/generate").mock(side_effect=load)
+        with patch("compat_check.cli.render_report") as render:
+            args = ["check", MODELS[0], "--ollama-url", OLLAMA_URL, "--no-submit"]
+            result = runner.invoke(app, [*args, "--timeout", str(timeout)])
+
+    assert result.exit_code == 0, result.output
+    assert f"Loading {MODELS[0]}" in result.output
+    assert loads.call_count == 1
+    request = loads.calls[0].request
+    assert json.loads(request.content) == {"model": MODELS[0]}
+    assert request.extensions["timeout"]["read"] == load_timeout
+    assert request.extensions["timeout"]["connect"] == timeout
+    assert chats.calls[0].request.extensions["timeout"]["read"] == timeout
+    assert render.call_args.args[0].results[0].latency_ms == 625
+
+
+@pytest.mark.parametrize("error", [httpx.ReadTimeout("slow load"), httpx.Response(503)])
+def test_check_still_scores_cases_after_load_error(error):
+    with respx.mock as router, patch("compat_check.cli.render_report") as render:
+        chat = mock_ollama(router, MODELS).respond(503)
+        load = router.post(f"{OLLAMA_URL}/api/generate").mock(side_effect=[error])
+        result = runner.invoke(app, ["check", MODELS[0], "--ollama-url", OLLAMA_URL, "--no-submit"])
+
+    assert result.exit_code == 0, result.output
+    assert load.called and chat.called
+    assert render.call_args.args[0].results[0].detail == "HTTP 503"
 
 
 @pytest.mark.parametrize(
@@ -126,22 +171,30 @@ def test_check_exits_cleanly_with_no_pulled_models():
 
 
 @pytest.mark.parametrize("args", [["llama3.3"], []])
-def test_check_never_scores_or_submits_a_missing_model(args):
+@pytest.mark.parametrize("endpoint", ["generate", "chat"])
+def test_check_never_scores_or_submits_a_missing_model(args, endpoint):
     with respx.mock(assert_all_called=False) as router:
-        mock_ollama(router, MODELS)
-        router.post(f"{OLLAMA_URL}/api/chat").respond(
+        chat = mock_ollama(router, MODELS)
+        router.post(f"{OLLAMA_URL}/api/{endpoint}").respond(
             404, json={"error": "model 'llama3.3' not found"}
         )
         registry = router.post(f"{REGISTRY_URL}/submissions").respond(201)
         result = runner.invoke(
             app,
             [
-                "check", *args, "--submit",
-                "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL,
+                "check",
+                *args,
+                "--submit",
+                "--ollama-url",
+                OLLAMA_URL,
+                "--registry-url",
+                REGISTRY_URL,
             ],
         )
 
     assert result.exit_code == 1
+    if endpoint == "generate":
+        assert not chat.called
     assert f"ollama pull {args[0] if args else MODELS[-1]}" in result.output
     assert "rejected by backend" not in result.output
     assert not registry.called

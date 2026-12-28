@@ -14,6 +14,10 @@ uvx caniollama check
 pipx run caniollama check
 ```
 
+Use `uvx caniollama check --timeout 90` on a slow machine to allow 90 seconds per Ollama request. Without the option, the CLI uses `CANIOLLAMA_TIMEOUT` or defaults to 30 seconds.
+
+Before timing the first case, `check` asks Ollama to load each model. It waits up to 120 seconds for the load response, or longer if you set a higher timeout. If loading fails, the tests still run unless Ollama reports that the model is missing.
+
 These commands download and run the latest version automatically.
 
 ### Permanent Installation

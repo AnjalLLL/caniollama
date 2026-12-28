@@ -16,9 +16,10 @@
     "model_quantization": { "type": ["string", "null"], "maxLength": 50 },
     "ollama_version": { "type": "string", "minLength": 1, "maxLength": 50 },
     "suite_version": { "type": "string", "minLength": 1, "maxLength": 50 },
-    "os": { "type": "string", "enum": ["linux", "macos", "windows"] },
+    "os": { "type": "string", "enum": ["linux", "macos", "windows", "other"] },
     "case_results": {
       "type": "object",
+      "minProperties": 1,
       "maxProperties": 50,
       "propertyNames": { "maxLength": 100 },
       "additionalProperties": {

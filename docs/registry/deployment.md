@@ -212,7 +212,7 @@ The registry supports two storage backends:
    ```bash
    export COMPAT_REGISTRY_STORAGE_BACKEND=db
    ```
-   - Uses SQLite (`data/submissions.db`)
+   - Uses SQLite (`registry.sqlite3` inside the configured data directory)
    - Accepts immediate POST requests
    - No manual file management needed
    - Mount `data/` volume for persistence
@@ -221,8 +221,10 @@ The registry supports two storage backends:
 
 - `COMPAT_REGISTRY_STORAGE_BACKEND`: `file` or `db` (default: `file`)
 - `COMPAT_REGISTRY_TRUST_FORWARDED_FOR`: `true` or `false` (default: `false`). Set to `true` only behind a reverse proxy that sets `X-Forwarded-For`; the last address in the header is used for rate limiting. Without it, everyone behind the proxy shares one rate limit. Already set for Vercel and `deploy/docker-compose.yml`.
-- `COMPAT_REGISTRY_DB_PATH`: Database file path (default: `data/submissions.db`)
-- `PORT`: Port to listen on (default: 8000)
+- `COMPAT_REGISTRY_DATA_DIR`: Data directory (default: `data`). The SQLite backend creates `registry.sqlite3` there.
+- `COMPAT_REGISTRY_RATE_LIMIT_PER_MINUTE`: Allowed `POST /submissions` requests per minute and IP (default: `10`)
+- `DATABASE_URL`: Postgres connection string. When set, Postgres is used whatever the storage backend setting is.
+- The Docker image listens on port 8000 inside the container. Map a different host port in Docker if needed.
 
 ## GitHub Actions CI/CD
 
@@ -285,13 +287,11 @@ curl https://your-domain.com/stats
 
 ### 2. Update registry URL in compat-check
 
-Edit `compat-check/src/compat_check/config.py`:
+Set the registry URL before running the CLI:
 
-```python
-DEFAULT_REGISTRY_URL = "https://your-domain.com"
+```bash
+export CANIOLLAMA_REGISTRY_URL=https://your-domain.com
 ```
-
-Commit and release new version.
 
 ### 3. Seed initial data (optional)
 

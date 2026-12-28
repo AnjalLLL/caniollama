@@ -162,7 +162,7 @@ curl -i https://registry.caniollama.ghimireanjal.com.np/models/unknown-model:lat
 
 ## Rate Limiting
 
-Current rate limit: **10 requests per minute per IP** for read endpoints.
+Current rate limit: **10 requests per minute per IP** for `POST /submissions`. Read endpoints are not limited.
 
 If you need higher limits for production use, please open an issue at https://github.com/AnjalLLL/caniollama/issues
 

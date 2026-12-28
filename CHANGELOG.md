@@ -5,8 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 ### Changed
+- Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
 - Registry: `POST /submissions` accepts only `linux`, `macos`, `windows` or `other` for `os`. The CLI reports `other` on systems it does not recognise (such as FreeBSD). Records stored before this change stay readable.
-
 
 ## [0.1.8] - 2026-12-27
 ### Added

@@ -1,8 +1,18 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import NamedTuple
 
 from pydantic import BaseModel
+
+
+class ReportGroup(NamedTuple):
+    """How many reports share a model, quantization and suite version."""
+
+    model_name: str
+    model_quantization: str | None
+    suite_version: str
+    reports: int
 
 
 class ModelListEntry(BaseModel):

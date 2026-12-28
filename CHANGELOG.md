@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
+- Registry: `POST /submissions` accepts only `linux`, `macos`, `windows` or `other` for `os`. The CLI reports `other` on systems it does not recognise (such as FreeBSD). Records stored before this change stay readable.
+
 ### Fixed
 - PR submissions now require a valid timestamp, a non-empty set of case results, and the matching model directory.
 

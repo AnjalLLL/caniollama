@@ -11,6 +11,13 @@ from typing import Annotated
 from pydantic import BaseModel, Field, field_validator
 
 
+class OsName(str, Enum):
+    LINUX = "linux"
+    MACOS = "macos"
+    WINDOWS = "windows"
+    OTHER = "other"
+
+
 class CaseOutcome(str, Enum):
     STRUCTURED_PASS = "structured_pass"
     JSON_IN_CONTENT_FALLBACK = "json_fallback"
@@ -25,7 +32,7 @@ class SubmissionIn(BaseModel):
     model_quantization: str | None = Field(default=None, max_length=50)
     ollama_version: str = Field(min_length=1, max_length=50)
     suite_version: str = Field(min_length=1, max_length=50)
-    os: str = Field(min_length=1, max_length=20)
+    os: OsName
     case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(max_length=50)
     timestamp: datetime
 
@@ -40,3 +47,5 @@ class SubmissionRecord(SubmissionIn):
     id: str
     # No size limits here: records stored before the limits existed must stay readable.
     case_results: dict[str, CaseOutcome]
+    # Records stored before `os` was validated can hold any short string.
+    os: str  # type: ignore[assignment]

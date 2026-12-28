@@ -41,4 +41,4 @@ async def discover_ollama_version(client: OllamaClient) -> str:
 
 def current_os() -> str:
     system = platform.system().lower()
-    return {"darwin": "macos", "linux": "linux", "windows": "windows"}.get(system, system)
+    return {"darwin": "macos", "linux": "linux", "windows": "windows"}.get(system, "other")

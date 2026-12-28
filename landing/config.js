@@ -1,6 +1,6 @@
-// Edit to point the live registry lookup at your own compat-registry instance.
-// Lookup only runs when the page is opened on localhost; elsewhere visitors see self-host steps.
+// The registry that the "Query the registry" panel looks models up in.
+// Set registryUrl to your own compat-registry instance to use that instead.
 window.CANIOLLAMA_CONFIG = {
-  registryUrl: "http://localhost:8000",
+  registryUrl: "https://registry.caniollama.ghimireanjal.com.np",
   repoUrl: "https://github.com/AnjalLLL/caniollama",
 };

@@ -4,12 +4,19 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.9] - 2026-12-28
+### Added
+- `caniollama check --timeout` sets the time limit for each Ollama request, in seconds.
 ### Changed
+- `caniollama check` without a model name skips models that can't chat, such as embedding models, if Ollama reports what they can do.
+- The summary line now says "cases passed", because not every passed case is a tool call.
 - `caniollama check` now loads each model before timing the first case, so a slow start no longer counts against that case's timeout or latency.
 - Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
 - Registry: `POST /submissions` accepts only `linux`, `macos`, `windows` or `other` for `os`. The CLI reports `other` on systems it does not recognise (such as FreeBSD). Records stored before this change stay readable.
-
 ### Fixed
+- The results table shows Ollama's own error message instead of a long generic one.
+- Registry: with file storage, `GET /models/{model_name}` no longer includes reports for models with a similar name, such as `a/b:c` and `a:b/c`.
 - PR submissions now require a valid timestamp, a non-empty set of case results, and the matching model directory.
 
 ## [0.1.8] - 2026-12-27
@@ -67,7 +74,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.9...HEAD
+[0.1.9]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/AnjalLLL/caniollama/compare/v0.1.5...v0.1.6

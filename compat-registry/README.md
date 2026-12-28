@@ -1,6 +1,6 @@
 # compat-registry
 
-The open, vendor-neutral registry behind [caniollama](https://github.com/caniollama/caniollama):
+The open, vendor-neutral registry behind [caniollama](https://github.com/AnjalLLL/caniollama):
 a continuously-updated answer to "does this local Ollama model actually support tool calling?"
 
 Not owned by any one tool-builder's project -- that neutrality is the point.
@@ -23,6 +23,8 @@ Then visit `http://localhost:8000/docs` for the interactive OpenAPI UI.
   pass-rate breakdown for one model.
 - `GET /stats` -- registry-wide totals.
 - `GET /health`, `GET /version`.
+
+The registry accepts `wrong_tool` and `no_tool_call` outcomes from test suite 1.1.0. Both are failed cases. See the [outcome definitions](https://anjallll.github.io/caniollama/registry/data-format/).
 
 ## Storage
 

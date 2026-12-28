@@ -30,7 +30,7 @@ def test_submission_payload_serializes_to_submission_in():
         model_quantization="Q4_K_M",
         ollama_version="0.1.20",
         suite_version="1",
-        os="darwin",
+        os="macos",
         case_results={
             "structured_tool_call": CheckOutcome.STRUCTURED_PASS,
             "json_in_content": CheckOutcome.JSON_IN_CONTENT_FALLBACK,

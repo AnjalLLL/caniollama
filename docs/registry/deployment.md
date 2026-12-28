@@ -222,6 +222,8 @@ The registry supports two storage backends:
 - `COMPAT_REGISTRY_STORAGE_BACKEND`: `file` or `db` (default: `file`)
 - `COMPAT_REGISTRY_TRUST_FORWARDED_FOR`: `true` or `false` (default: `false`). Set to `true` only behind a reverse proxy that sets `X-Forwarded-For`; the last address in the header is used for rate limiting. Without it, everyone behind the proxy shares one rate limit. Already set for Vercel and `deploy/docker-compose.yml`.
 - `COMPAT_REGISTRY_DATA_DIR`: Data directory (default: `data`). The SQLite backend creates `registry.sqlite3` there.
+- `COMPAT_REGISTRY_RATE_LIMIT_PER_MINUTE`: Allowed `POST /submissions` requests per minute and IP (default: `10`)
+- `DATABASE_URL`: Postgres connection string. When set, Postgres is used whatever the storage backend setting is.
 - The Docker image listens on port 8000 inside the container. Map a different host port in Docker if needed.
 
 ## GitHub Actions CI/CD

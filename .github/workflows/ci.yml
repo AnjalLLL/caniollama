@@ -62,7 +62,7 @@ jobs:
       - working-directory: compat-registry
         run: |
           uv sync --dev
-          uv run --with ../compat-check pytest ../tests -v
+          uv run --with ../compat-check --with "jsonschema[format-nongpl]" pytest ../tests -v
 
   suite-version:
     name: SUITE_VERSION bump check

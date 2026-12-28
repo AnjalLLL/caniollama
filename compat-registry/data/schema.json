@@ -19,6 +19,7 @@
     "os": { "type": "string", "enum": ["linux", "macos", "windows", "other"] },
     "case_results": {
       "type": "object",
+      "minProperties": 1,
       "maxProperties": 50,
       "propertyNames": { "maxLength": 100 },
       "additionalProperties": {

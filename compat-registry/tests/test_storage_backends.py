@@ -200,6 +200,7 @@ async def test_file_backend_warns_and_keeps_valid_records(tmp_path: Path, caplog
         ("file", None, "file"),
         ("db", None, "sqlite"),
         ("file", "postgresql://fixture.invalid/registry", "postgres"),
+        ("db", "postgresql://fixture.invalid/registry", "postgres"),
     ],
 )
 def test_get_storage_selects_backend(monkeypatch, tmp_path, backend, database_url, expected):

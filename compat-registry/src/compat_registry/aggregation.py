@@ -20,13 +20,22 @@ def _suite_version_key(version: str) -> tuple[tuple[int, ...], str]:
     return (), version
 
 
+def _default_suite_version(versions: set[str], current_suite_version: str) -> str:
+    """Prefer the newest supported version, falling back to newer reports only if needed."""
+    newest_allowed = _suite_version_key(current_suite_version)
+    known = {v for v in versions if _suite_version_key(v) <= newest_allowed}
+    return max(known or versions, key=_suite_version_key)
+
+
 def group_reports(records: list[SubmissionRecord]) -> list[ReportGroup]:
     """The Python version of the grouping the database backends do in SQL."""
     counts = Counter((r.model_name, r.model_quantization, r.suite_version) for r in records)
     return [ReportGroup(*key, reports) for key, reports in counts.items()]
 
 
-def build_model_list(groups: list[ReportGroup]) -> list[ModelListEntry]:
+def build_model_list(
+    groups: list[ReportGroup], current_suite_version: str
+) -> list[ModelListEntry]:
     by_model: dict[str, list[ReportGroup]] = defaultdict(list)
     for group in groups:
         by_model[group.model_name].append(group)
@@ -34,7 +43,9 @@ def build_model_list(groups: list[ReportGroup]) -> list[ModelListEntry]:
     entries = []
     for model_name, model_groups in by_model.items():
         quantizations = sorted({g.model_quantization for g in model_groups if g.model_quantization})
-        latest_suite = max((g.suite_version for g in model_groups), key=_suite_version_key)
+        latest_suite = _default_suite_version(
+            {g.suite_version for g in model_groups}, current_suite_version
+        )
         entries.append(
             ModelListEntry(
                 model_name=model_name,
@@ -60,10 +71,9 @@ def build_model_summary(
     must not hide the real results. It's used only if there is nothing else."""
 
     if suite_version is None and records:
-        versions = {r.suite_version for r in records}
-        newest_allowed = _suite_version_key(current_suite_version)
-        known = {v for v in versions if _suite_version_key(v) <= newest_allowed}
-        suite_version = max(known or versions, key=_suite_version_key)
+        suite_version = _default_suite_version(
+            {r.suite_version for r in records}, current_suite_version
+        )
     records = [r for r in records if r.suite_version == suite_version]
 
     if not records:

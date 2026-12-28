@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- Registry: `GET /models` now chooses the same suite version as the default model summary, so a future version cannot hide a supported one.
+
 ## [0.1.9] - 2026-12-28
 ### Added
 - `caniollama check --timeout` sets the time limit for each Ollama request, in seconds.

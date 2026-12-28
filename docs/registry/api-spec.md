@@ -11,7 +11,10 @@ generated `id`), or `422` on schema validation failure, or `429` if rate-limited
 
 ## `GET /models`
 Returns every model that has at least one submission, with quantizations seen, total
-report count, and the latest suite version reported for it.
+report count, and `latest_suite_version`. This is the same version selected by default
+for `GET /models/{model_name}`: the newest reported version at or below the registry's
+`current_suite_version`, or the newest reported version if all are newer. Quantizations
+and the total report count still cover all versions.
 
 ## `GET /models/{model_name}`
 Returns a full compatibility summary for one model: report counts broken down by

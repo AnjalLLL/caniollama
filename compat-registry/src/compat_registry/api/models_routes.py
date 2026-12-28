@@ -13,7 +13,7 @@ router = APIRouter(tags=["models"])
 
 @router.get("/models", response_model=list[ModelListEntry])
 async def list_models(storage: StorageBackend = Depends(get_storage)) -> list[ModelListEntry]:
-    return build_model_list(await storage.report_groups())
+    return build_model_list(await storage.report_groups(), settings.current_suite_version)
 
 
 @router.get("/models/{model_name:path}", response_model=ModelCompatSummary)

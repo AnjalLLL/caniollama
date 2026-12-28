@@ -6,7 +6,7 @@
 - Quantization level (e.g. `q4_K_M`), if Ollama reports one
 - Ollama version
 - Test suite version
-- Coarse OS (`linux` / `macos` / `windows`)
+- Coarse OS (`linux` / `macos` / `windows` / `other`)
 - Pass/fail outcome per test case (one of: structured pass, JSON-in-content
   fallback, rejected by backend, error/timeout)
 - Timestamp

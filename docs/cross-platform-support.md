@@ -15,10 +15,11 @@ The CLI automatically detects the host OS using Python's `platform.system()` and
 ```python
 def current_os() -> str:
     system = platform.system().lower()
-    return {"darwin": "macos", "linux": "linux", "windows": "windows"}.get(system, system)
+    return {"darwin": "macos", "linux": "linux", "windows": "windows"}.get(system, "other")
 ```
 
-This value is included in all compatibility reports submitted to the registry.
+Systems other than macOS, Linux and Windows are reported as `other`. This value is
+included in all compatibility reports submitted to the registry.
 
 ## Ollama Discovery
 

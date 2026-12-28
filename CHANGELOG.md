@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- `caniollama check` now loads each model before timing the first case, so a slow start no longer counts against that case's timeout or latency.
+- Registry: with SQLite or Postgres, `GET /models` and `GET /stats` count reports in SQL instead of loading every submission, and database calls no longer hold up other requests.
+- Registry: `POST /submissions` accepts only `linux`, `macos`, `windows` or `other` for `os`. The CLI reports `other` on systems it does not recognise (such as FreeBSD). Records stored before this change stay readable.
+
+### Fixed
+- PR submissions now require a valid timestamp, a non-empty set of case results, and the matching model directory.
 
 ## [0.1.8] - 2026-12-27
 ### Added

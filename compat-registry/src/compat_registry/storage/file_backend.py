@@ -19,6 +19,8 @@ import uuid
 from collections.abc import Iterable
 from pathlib import Path
 
+from compat_registry.aggregation import group_reports
+from compat_registry.schemas.aggregate import ReportGroup
 from compat_registry.schemas.submission import SubmissionIn, SubmissionRecord
 
 logger = logging.getLogger(__name__)
@@ -66,3 +68,6 @@ class FileStorageBackend:
         model_dir = self.results_dir / _safe_dirname(model_name)
         records = self._read_records(model_dir.glob("*.json"))
         return [record for record in records if record.model_name == model_name]
+
+    async def report_groups(self) -> list[ReportGroup]:
+        return group_reports(await self.all())

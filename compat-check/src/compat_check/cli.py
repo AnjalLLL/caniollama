@@ -64,7 +64,10 @@ def check(
         settings.request_timeout_seconds,
         "--timeout",
         min=0.0,
-        help="Timeout in seconds for each Ollama request.",
+        help=(
+            "Timeout in seconds for Ollama requests. Model loading gets at least "
+            f"{settings.model_load_timeout_seconds:g} seconds."
+        ),
     ),
     submit: bool = typer.Option(
         None,
@@ -125,8 +128,10 @@ async def _check_async(
     any_missing = False
     checked_suite_version = False
     for target_name, target_quantization in targets:
-        console.print(f"[dim]Running suite against {target_name}...[/]")
+        console.print(f"[dim]Loading {target_name}...[/]")
         try:
+            await client.load_model(target_name)
+            console.print(f"[dim]Running suite against {target_name}...[/]")
             results = await run_suite(client, target_name)
         except OllamaModelNotFound:
             console.print(

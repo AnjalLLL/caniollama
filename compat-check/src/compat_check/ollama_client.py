@@ -47,6 +47,22 @@ class OllamaClient:
             resp.raise_for_status()
             return resp.json().get("version", "unknown")
 
+    async def load_model(self, model: str) -> None:
+        """Ask Ollama to load the model without generating a response.
+
+        Only a missing model should skip the suite. Let the cases report other failures.
+        """
+        timeout = httpx.Timeout(
+            self.timeout, read=max(self.timeout, settings.model_load_timeout_seconds)
+        )
+        async with httpx.AsyncClient(base_url=self.base_url, timeout=timeout) as client:
+            try:
+                resp = await client.post("/api/generate", json={"model": model})
+            except httpx.RequestError:
+                return
+            if resp.status_code == 404:
+                raise OllamaModelNotFound(model)
+
     async def chat(
         self,
         model: str,

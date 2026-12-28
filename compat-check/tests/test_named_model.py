@@ -28,6 +28,7 @@ def test_named_model_reports_quantization(model, quantization):
                 ]
             }
         )
+        respx.post("http://ollama.test/api/generate").respond(json={"done": True})
         respx.post("http://ollama.test/api/chat").respond(
             json={"message": {"role": "assistant", "content": ""}}
         )
@@ -53,6 +54,7 @@ def test_check_all_skips_models_without_completion(explicit):
                 ],
             }
         )
+        load = respx.post("http://ollama.test/api/generate").respond(json={"done": True})
         chat = respx.post("http://ollama.test/api/chat").respond(
             json={"message": {"role": "assistant", "content": ""}}
         )
@@ -64,8 +66,9 @@ def test_check_all_skips_models_without_completion(explicit):
     assert result.exit_code == 0, result.output
     import json
 
-    names = {json.loads(call.request.content)["model"] for call in chat.calls}
-    assert names == ({"embed:latest"} if explicit else {"chat:latest", "legacy:latest"})
+    expected = ["embed:latest"] if explicit else ["chat:latest", "legacy:latest"]
+    assert {json.loads(call.request.content)["model"] for call in chat.calls} == set(expected)
+    assert [json.loads(call.request.content)["model"] for call in load.calls] == expected
     assert ("Skipping embed:latest" in result.output) is not explicit
 
 
@@ -73,6 +76,7 @@ def test_named_model_keeps_running_when_tags_request_fails():
     with respx.mock:
         respx.get("http://ollama.test/api/version").respond(json={"version": "0.6.2"})
         respx.get("http://ollama.test/api/tags").respond(503)
+        respx.post("http://ollama.test/api/generate").respond(json={"done": True})
         respx.post("http://ollama.test/api/chat").respond(
             json={"message": {"role": "assistant", "content": ""}}
         )

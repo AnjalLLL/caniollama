@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The landing page looks models up in the public registry and shows the test suite version of the results.
 
 ### Fixed
+- Test suite 1.2.0: a tool call written as JSON inside a code block or `<tool_call>` tags is reported as `json_fallback` instead of `no_tool_call`.
 - CLI: failed registry submissions now distinguish rate limits, other HTTP errors and connectivity problems without failing the local check.
 - CLI: invalid request or submission timeouts now name the offending variable without a traceback.
 - CLI: test timeouts show the configured limit and other request errors always have a detail.

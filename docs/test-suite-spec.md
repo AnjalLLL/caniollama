@@ -1,4 +1,4 @@
-# Test suite spec — v1.1.0
+# Test suite spec — v1.2.0
 
 This documents what each fixed case in `src/compat_check/suite/cases.py` tests and why.
 Any change to a prompt, a tool schema, or a scoring rule in `scoring.py` requires bumping
@@ -16,6 +16,14 @@ Where a tool call is expected, the response is scored like this:
 | Tool call written as JSON in `content` | `json_fallback` |
 | Plain text | `no_tool_call` |
 | Empty | `error` |
+
+A tool call is written as JSON in `content` if the JSON is the whole message, or is inside a
+code block or `<tool_call>` tags, where other text can surround it. It needs a `name` (or
+`function`) and `arguments`. These don't count:
+
+- JSON that follows other text without a code block or tags, such as `Sure! {"name": ...}`
+- JSON with `parameters` instead of `arguments`
+- Other JSON in an answer, such as `{"city": "Oslo", "temp_c": 8}`
 
 Each case names its expected tool in `cases.py`. `no_tools_needed_control` and the second
 turn of `multiturn_tool_result` have their own rules, described below.

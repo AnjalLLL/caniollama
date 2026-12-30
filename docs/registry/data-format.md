@@ -9,7 +9,7 @@ repos' release cycles stay fully decoupled.
   "model_name": "qwen2.5-coder:7b",
   "model_quantization": "q4_K_M",
   "ollama_version": "0.6.2",
-  "suite_version": "1.1.0",
+  "suite_version": "1.2.0",
   "os": "linux",
   "case_results": {
     "single_tool_basic": "structured_pass",

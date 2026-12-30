@@ -1,3 +1,4 @@
+import asyncio
 import json
 from unittest.mock import patch
 
@@ -6,7 +7,7 @@ import pytest
 import respx
 from typer.testing import CliRunner
 
-from compat_check.cli import app
+from compat_check.cli import _check_async, app
 from compat_check.suite.version import SUITE_VERSION
 
 runner = CliRunner()
@@ -124,6 +125,30 @@ def test_check_submission_consent(flags, answers, response, submitted, message):
     # Asked at most once, and only after something was submitted.
     assert version.call_count == (1 if response in (200, 201) and submitted else 0)
     assert "Upgrade caniollama" not in result.output
+
+
+@pytest.mark.parametrize("answer", [None, "yes"], ids=["eof", "yes"])
+async def test_check_honors_cancellation_during_consent(answer: str | None) -> None:
+    def interrupt_input(prompt: str) -> str:
+        task = asyncio.current_task()
+        assert task is not None
+        task.cancel()
+        if answer is None:
+            raise EOFError
+        return answer
+
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        loads = router.post(f"{OLLAMA_URL}/api/generate").respond(json={"done": True})
+        registry = router.post(f"{REGISTRY_URL}/submissions").respond(201)
+        router.get(f"{REGISTRY_URL}/version").respond(json={"current_suite_version": SUITE_VERSION})
+        with patch("compat_check.cli.console.input", side_effect=interrupt_input):
+            check = asyncio.create_task(_check_async(None, OLLAMA_URL, None, REGISTRY_URL, 30))
+            with pytest.raises(asyncio.CancelledError):
+                await check
+
+    assert not registry.called
+    assert loads.call_count == 1
 
 
 @pytest.mark.parametrize(

@@ -34,7 +34,8 @@ def test_submission_module_never_imports_case_prompts():
     message/prompt content."""
     source = inspect.getsource(submission)
     code_lines = [
-        line for line in source.splitlines()
+        line
+        for line in source.splitlines()
         if line.strip() and not line.strip().startswith(("#", '"""', "'''"))
     ]
     code_only = "\n".join(code_lines)
@@ -58,13 +59,15 @@ def test_to_submission_payload_only_carries_outcomes(sample_run_report):
 
 
 @pytest.mark.asyncio
-async def test_submit_result_returns_false_on_network_error(monkeypatch, sample_run_report):
+async def test_submit_result_returns_none_on_network_error(monkeypatch, sample_run_report):
     async def _boom(*args, **kwargs):
         raise httpx.ConnectError("no route to host")
 
     monkeypatch.setattr(httpx.AsyncClient, "post", _boom)
-    ok = await submission.submit_result(sample_run_report, base_url="http://unreachable.invalid")
-    assert ok is False
+    status = await submission.submit_result(
+        sample_run_report, base_url="http://unreachable.invalid"
+    )
+    assert status is None
 
 
 @pytest.mark.parametrize(

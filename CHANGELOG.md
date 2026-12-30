@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The landing page looks models up in the public registry and shows the test suite version of the results.
 
 ### Fixed
+- CLI: failed registry submissions now distinguish rate limits, other HTTP errors and connectivity problems without failing the local check.
 - CLI: invalid request or submission timeouts now name the offending variable without a traceback.
 - Registry: `GET /models` now chooses the same suite version as the default model summary, so a future version cannot hide a supported one.
 

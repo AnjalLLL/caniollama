@@ -24,7 +24,7 @@ each case by what the model and backend returned:
 3. **Rejected by backend** -- Ollama rejects the request with tools.
 4. **Wrong tool** (`wrong_tool`) -- the model called only other tools or repeated a call after its result.
 5. **No tool call** (`no_tool_call`) -- the model returned plain text where a tool call was expected.
-6. **Error or timeout** -- the request failed or exceeded its time limit.
+6. **Error or timeout** -- the request failed or exceeded its time limit. The Detail column includes the configured limit for timeouts; use `--timeout` to adjust it.
 
 After a run, you'll be asked -- every time, explicitly -- whether to submit the result
 (metadata only: model name, quantization, Ollama version, pass/fail per case) to the

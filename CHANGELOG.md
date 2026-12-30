@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 - CLI: invalid request or submission timeouts now name the offending variable without a traceback.
+- CLI: test timeouts show the configured limit and other request errors always have a detail.
 - Registry: `GET /models` now chooses the same suite version as the default model summary, so a future version cannot hide a supported one.
 
 ## [0.1.9] - 2026-12-28

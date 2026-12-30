@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- CLI: `caniollama check` accepts multiple model names and checks each once, in order.
+
 ### Fixed
 - CLI: if input ends at the submission prompt, `check` keeps that result local and continues checking the remaining models.
 - CLI: a chat response whose `message` is not an object is reported as an error for that case instead of crashing the run.

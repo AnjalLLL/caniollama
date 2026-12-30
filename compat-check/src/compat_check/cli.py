@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from typing import Annotated
 
 import httpx
 import typer
@@ -56,9 +57,10 @@ def main(
 
 @app.command()
 def check(
-    model: str = typer.Argument(
-        None, help="Model to test, e.g. 'qwen2.5-coder:7b'. Omit to test all pulled models."
-    ),
+    models: Annotated[
+        list[str] | None,
+        typer.Argument(help="Models to test in order. Omit to test all pulled models."),
+    ] = None,
     ollama_url: str = typer.Option(settings.ollama_base_url, help="Ollama base URL."),
     timeout: float = typer.Option(
         settings.request_timeout_seconds,
@@ -76,16 +78,20 @@ def check(
     ),
     registry_url: str = typer.Option(settings.registry_base_url, help="Registry base URL."),
 ) -> None:
-    """Run the compatibility test suite against a local Ollama model (or all pulled models)."""
+    """Run the compatibility test suite against the named models or all pulled models."""
     if not 0 < timeout < float("inf"):
         raise typer.BadParameter(
             "must be a finite number greater than zero", param_hint="--timeout"
         )
-    asyncio.run(_check_async(model, ollama_url, submit, registry_url, timeout))
+    asyncio.run(_check_async(models, ollama_url, submit, registry_url, timeout))
 
 
 async def _check_async(
-    model: str | None, ollama_url: str, submit_flag: bool | None, registry_url: str, timeout: float
+    models: list[str] | None,
+    ollama_url: str,
+    submit_flag: bool | None,
+    registry_url: str,
+    timeout: float,
 ) -> None:
     client = OllamaClient(base_url=ollama_url, timeout=timeout)
 
@@ -97,15 +103,21 @@ async def _check_async(
         raise typer.Exit(code=1) from exc
 
     targets: list[tuple[str, str | None]]
-    if model:
+    if models:
         try:
             discovered = await discover_models(client)
         except (httpx.HTTPError, ValueError):
             discovered = []
         tags = {item.name: item.quantization for item in discovered}
-        # Only look for a tag in the final path component, where a port cannot appear.
-        match_name = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
-        targets = [(model, tags.get(model, tags.get(match_name)))]
+        targets = []
+        seen: set[str] = set()
+        for model in models:
+            # Only look for a tag in the final path component, where a port cannot appear.
+            match_name = model if ":" in model.rsplit("/", 1)[-1] else f"{model}:latest"
+            if match_name in seen:
+                continue
+            seen.add(match_name)
+            targets.append((model, tags.get(model, tags.get(match_name))))
     else:
         try:
             discovered = await discover_models(client)

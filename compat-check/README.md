@@ -7,7 +7,17 @@ reading a six-month-old blog post.
 uvx caniollama check qwen2.5-coder:7b
 ```
 
-or test everything you've pulled:
+Check several models in one command:
+
+```bash
+uvx caniollama check llama3 qwen2.5:7b
+```
+
+Models run one at a time in the order given. Repeated names, including `llama3`
+and `llama3:latest`, run once. If a model is missing, the remaining checks still
+run and the command exits with status 1.
+
+Or test everything you've pulled:
 
 ```bash
 uvx caniollama check

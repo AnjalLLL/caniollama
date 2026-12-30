@@ -4,16 +4,18 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.11] - 2026-12-30
 ### Added
 - CLI: `caniollama check` accepts multiple model names and checks each once, in order.
+
+### Changed
+- CLI: if Ollama can't be reached or has no models, `caniollama check` says what to do next.
 
 ### Fixed
 - CLI: if input ends at the submission prompt, `check` keeps that result local and continues checking the remaining models.
 - CLI: a chat response whose `message` is not an object is reported as an error for that case instead of crashing the run.
 - CLI: a malformed registry URL is reported as a failed submission instead of crashing after the tests ran.
-
-### Changed
-- CLI: if Ollama can't be reached or has no models, `caniollama check` says what to do next.
 
 ## [0.1.10] - 2026-12-30
 ### Added
@@ -100,7 +102,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.10...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.11...HEAD
+[0.1.11]: https://github.com/AnjalLLL/caniollama/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/AnjalLLL/caniollama/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...v0.1.8

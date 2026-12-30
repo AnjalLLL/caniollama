@@ -45,7 +45,7 @@ RECORDS = [
 
 
 def test_build_model_list_counts_reports_per_model():
-    entries = build_model_list(group_reports(RECORDS))
+    entries = build_model_list(group_reports(RECORDS), "1.1.0")
     by_name = {e.model_name: e for e in entries}
     assert by_name["qwen2.5-coder:7b"].total_reports == 2
     assert by_name["llama3:8b"].total_reports == 1
@@ -61,7 +61,8 @@ def test_build_model_list_counts_reports_per_model():
 )
 def test_build_model_list_orders_suite_versions(versions, expected):
     records = [RECORDS[0].model_copy(update={"suite_version": version}) for version in versions]
-    assert build_model_list(group_reports(records))[0].latest_suite_version == expected
+    [entry] = build_model_list(group_reports(records), "12.0.0")
+    assert entry.latest_suite_version == expected
 
 
 def test_build_model_summary_computes_pass_rate():

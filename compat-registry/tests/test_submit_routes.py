@@ -43,6 +43,26 @@ async def test_unknown_model_returns_404(client):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("versions", "expected"),
+    [
+        (["1.0.0", "999.0.0"], "1.0.0"),
+        (["2.0.0", "999.0.0"], "999.0.0"),
+    ],
+)
+async def test_model_list_uses_the_default_summary_version(client, monkeypatch, versions, expected):
+    monkeypatch.setattr(settings, "current_suite_version", "1.1.0")
+    async with client as c:
+        for version in versions:
+            await c.post("/submissions", json={**SAMPLE_SUBMISSION, "suite_version": version})
+        models = await c.get("/models")
+        summary = await c.get(f"/models/{SAMPLE_SUBMISSION['model_name']}")
+    [entry] = models.json()
+    assert entry["latest_suite_version"] == summary.json()["suite_version"] == expected
+    assert entry["total_reports"] == len(versions)
+
+
+@pytest.mark.asyncio
 async def test_model_summary_can_select_a_suite_version(client, monkeypatch):
     monkeypatch.setattr(settings, "current_suite_version", "2.0.0")
     path = f"/models/{SAMPLE_SUBMISSION['model_name']}"

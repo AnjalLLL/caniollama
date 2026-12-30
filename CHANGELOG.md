@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - The landing page looks models up in the public registry and shows the test suite version of the results.
 
+### Fixed
+- Registry: `GET /models` now chooses the same suite version as the default model summary, so a future version cannot hide a supported one.
+
 ## [0.1.9] - 2026-12-28
 ### Added
 - `caniollama check --timeout` sets the time limit for each Ollama request, in seconds.

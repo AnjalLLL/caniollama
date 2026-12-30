@@ -89,6 +89,7 @@ async def _put_reports(backend):
 @pytest.mark.asyncio
 async def test_models_and_stats_are_the_same_on_every_backend(backend, monkeypatch):
     await _put_reports(backend)
+    monkeypatch.setattr(settings, "current_suite_version", "1.10.0")
     monkeypatch.setitem(app.dependency_overrides, get_storage, lambda: backend)
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://testserver") as c:

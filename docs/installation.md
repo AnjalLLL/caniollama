@@ -67,6 +67,8 @@ export CANIOLLAMA_TIMEOUT="30"
 export CANIOLLAMA_SUBMIT_TIMEOUT="10"
 ```
 
+Both timeout values must be positive, finite numbers of seconds. If either is invalid, the CLI exits with a message naming that variable.
+
 ## Registry Backend (Self-Hosted)
 
 ### Using Docker (Recommended)

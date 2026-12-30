@@ -99,8 +99,16 @@ class OllamaClient:
                     else f"HTTP {status}"
                 )
                 raise OllamaError(message) from exc
+            except httpx.TimeoutException as exc:
+                detail = str(exc)
+                # Keep the hint visible even if the test result truncates the detail.
+                message = f"timed out (limit: {self.timeout:g} s; see --timeout)"
+                if detail.strip():
+                    message += f": {detail}"
+                raise OllamaError(message) from exc
             except httpx.RequestError as exc:
-                raise OllamaError(str(exc)) from exc
+                detail = str(exc)
+                raise OllamaError(detail if detail.strip() else type(exc).__name__) from exc
 
         try:
             body = resp.json()

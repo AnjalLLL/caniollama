@@ -263,3 +263,20 @@ def test_check_exits_cleanly_when_ollama_cannot_list_models():
     assert result.exit_code == 1, result.output
     assert "Could not list Ollama models" in result.output
     assert "Traceback" not in result.output
+
+
+@pytest.mark.parametrize("detail", ["", "slow response " * 20])
+def test_check_shows_timeout_limit_in_results_table(detail):
+    with respx.mock as router:
+        chat = mock_ollama(router, MODELS).mock(side_effect=httpx.ReadTimeout(detail))
+        result = runner.invoke(
+            app,
+            ["check", MODELS[0], "--ollama-url", OLLAMA_URL, "--timeout", "0.05", "--no-submit"],
+            env={"COLUMNS": "160"},
+        )
+
+    assert result.exit_code == 0, result.output
+    assert chat.call_count == 4
+    assert "error / timeout" in result.output
+    assert "timed out (limit: 0.05 s; see --timeout)" in result.output
+    assert "0/4 cases passed" in result.output

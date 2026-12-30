@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - `GET /models/{model_name}` now returns outcome counts alongside each test case's pass rate.
 
+### Changed
+- The landing page looks models up in the public registry and shows the test suite version of the results.
+
 ## [0.1.9] - 2026-12-28
 ### Added
 - `caniollama check --timeout` sets the time limit for each Ollama request, in seconds.

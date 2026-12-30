@@ -14,10 +14,11 @@ Then add a custom domain (e.g. `caniollama.ghimireanjal.com.np`) as a CNAME to t
 
 ## Live registry lookup
 
-The "Query the registry" panel only calls the backend when the page is served from `localhost`/`127.0.0.1`
-(run `uv run uvicorn compat_registry.main:app` in `compat-registry/` and open `landing/index.html` via a local server,
-e.g. `python3 -m http.server -d landing 5500`). On the public deploy it shows self-host steps instead.
-Change the backend URL in `config.js`.
+The "Query the registry" panel looks models up in the registry set in `config.js`, which is the public one by default.
+If that registry can't be reached, the page shows the self-host steps instead.
+
+To use a local registry, run `uv run uvicorn compat_registry.main:app` in `compat-registry/`, set `registryUrl`
+to `http://localhost:8000` and open the page as described below.
 
 ## Preview locally
 

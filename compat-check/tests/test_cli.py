@@ -224,6 +224,37 @@ def test_check_exits_cleanly_with_no_pulled_models():
     assert not registry.called
 
 
+@pytest.mark.parametrize("missing", [False, True])
+def test_check_named_models_once_in_order(missing):
+    names = ["qwen2.5:latest", "llama3.2", "qwen2.5:latest", "llama3.2:latest"]
+    if missing:
+        names.insert(1, "absent")
+
+    events = []
+
+    def load(request):
+        model = json.loads(request.content)["model"]
+        events.append(("load", model))
+        if model == "absent":
+            return httpx.Response(404, json={"error": "model 'absent' not found"})
+        return httpx.Response(200, json={"done": True})
+
+    def rendered(report, console):
+        events.append(("report", report.model_name))
+
+    with respx.mock as router, patch("compat_check.cli.render_report", side_effect=rendered):
+        mock_ollama(router, MODELS)
+        router.post(f"{OLLAMA_URL}/api/generate").mock(side_effect=load)
+        result = runner.invoke(app, ["check", *names, "--ollama-url", OLLAMA_URL, "--no-submit"])
+
+    assert result.exit_code == (1 if missing else 0), result.output
+    expected = [("load", "qwen2.5:latest"), ("report", "qwen2.5:latest")]
+    if missing:
+        assert "ollama pull absent" in result.output
+        expected.append(("load", "absent"))
+    assert events == [*expected, ("load", "llama3.2"), ("report", "llama3.2")]
+
+
 @pytest.mark.parametrize("args", [["llama3.3"], []])
 @pytest.mark.parametrize("endpoint", ["generate", "chat"])
 def test_check_never_scores_or_submits_a_missing_model(args, endpoint):

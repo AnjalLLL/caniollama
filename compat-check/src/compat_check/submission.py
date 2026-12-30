@@ -53,7 +53,7 @@ async def submit_result(report: RunReport, base_url: str | None = None) -> int |
         async with httpx.AsyncClient(timeout=settings.submit_timeout_seconds) as client:
             resp = await client.post(url, json=payload.model_dump(mode="json"))
             return resp.status_code
-    except httpx.RequestError:
+    except (httpx.RequestError, httpx.InvalidURL):
         return None
 
 
@@ -67,7 +67,7 @@ async def fetch_registry_suite_version(base_url: str | None = None) -> str | Non
             resp = await client.get(url)
             resp.raise_for_status()
             body = resp.json()
-    except (httpx.HTTPError, ValueError):
+    except (httpx.HTTPError, httpx.InvalidURL, ValueError):
         return None
     version = body.get("current_suite_version") if isinstance(body, dict) else None
     return version if isinstance(version, str) else None

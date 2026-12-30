@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - CLI: if input ends at the submission prompt, `check` keeps that result local and continues checking the remaining models.
 - CLI: a chat response whose `message` is not an object is reported as an error for that case instead of crashing the run.
+- CLI: a malformed registry URL is reported as a failed submission instead of crashing after the tests ran.
 
 ### Changed
 - CLI: if Ollama can't be reached or has no models, `caniollama check` says what to do next.

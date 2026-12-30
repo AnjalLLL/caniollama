@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - CLI: test timeouts show the configured limit and other request errors always have a detail.
 - Registry: `GET /models` now chooses the same suite version as the default model summary, so a future version cannot hide a supported one.
 - Docs: the home page, privacy page and landing page now list all six test outcomes, including `wrong_tool` and `no_tool_call`.
+- Docs: the installation guide no longer points to a registry image tag that was never published, and the cross-platform page matches the current model discovery and CI Python versions.
 
 ## [0.1.9] - 2026-12-28
 ### Added

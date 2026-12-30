@@ -116,4 +116,6 @@ class OllamaClient:
             raise OllamaError("Ollama chat response contained invalid JSON") from exc
         if not isinstance(body, dict):
             raise OllamaError("Ollama chat response must be a JSON object")
+        if "message" in body and not isinstance(body["message"], dict):
+            raise OllamaError("Ollama chat response message must be a JSON object")
         return body

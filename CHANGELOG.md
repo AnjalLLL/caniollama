@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- CLI: a chat response whose `message` is not an object is reported as an error for that case instead of crashing the run.
+
+### Changed
+- CLI: if Ollama can't be reached or has no models, `caniollama check` says what to do next.
 
 ## [0.1.10] - 2026-12-30
 ### Added

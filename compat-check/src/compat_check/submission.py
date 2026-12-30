@@ -39,9 +39,9 @@ def prompt_for_submission_consent(console: Console | None = None) -> bool:
     return answer in ("y", "yes")
 
 
-async def submit_result(report: RunReport, base_url: str | None = None) -> bool:
-    """Returns True on a confirmed, successful submission. Never raises on
-    network failure -- a failed submission should never crash a local run."""
+async def submit_result(report: RunReport, base_url: str | None = None) -> int | None:
+    """Return the HTTP status code, or None if no response could be obtained.
+    Network failure must never crash a local run."""
 
     payload = report.to_submission_payload()
     url = f"{(base_url or settings.registry_base_url).rstrip('/')}/submissions"
@@ -49,9 +49,9 @@ async def submit_result(report: RunReport, base_url: str | None = None) -> bool:
     try:
         async with httpx.AsyncClient(timeout=settings.submit_timeout_seconds) as client:
             resp = await client.post(url, json=payload.model_dump(mode="json"))
-            return resp.status_code in (200, 201)
+            return resp.status_code
     except httpx.RequestError:
-        return False
+        return None
 
 
 async def fetch_registry_suite_version(base_url: str | None = None) -> str | None:

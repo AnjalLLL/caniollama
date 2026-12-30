@@ -182,12 +182,16 @@ curl http://localhost:8000/models/qwen2.5-coder:7b
 
 ### Registry Unreachable
 
-**Error:** `Submission failed - registry may be unreachable`
+**Error:** `Submission failed -- registry may be unreachable.`
 
 **Solutions:**
 1. Run without submission: `caniollama check` (no `--submit` flag)
 2. Check registry URL: `echo $CANIOLLAMA_REGISTRY_URL`
 3. Verify registry is running: `curl https://registry.caniollama.ghimireanjal.com.np/`
+
+If the registry responds with HTTP 429, the CLI advises trying again in a minute.
+Other HTTP failures include the returned status code. None of these submission
+failures changes the exit code of the local check.
 
 ### Permission Errors
 

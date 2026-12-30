@@ -77,3 +77,15 @@ async def test_run_suite_retains_timeout_hint_for_long_request_error() -> None:
     assert all(result.outcome == CaseOutcome.TIMEOUT_OR_ERROR for result in results)
     assert len(expected) == 200
     assert all(result.detail == expected for result in results)
+
+
+@pytest.mark.parametrize("message", [None, "hello", ["hello"]])
+@respx.mock
+async def test_chat_rejects_non_object_message(message: object) -> None:
+    respx.post("http://ollama.test/api/chat").mock(
+        return_value=httpx.Response(200, json={"message": message})
+    )
+    client = OllamaClient(base_url="http://ollama.test", timeout=5.0)
+
+    with pytest.raises(OllamaError, match="message must be a JSON object"):
+        await client.chat("test-model", messages=[])

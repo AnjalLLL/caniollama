@@ -172,7 +172,8 @@ async def _check_async(
                 console.print(f"[yellow]Submission failed -- registry returned HTTP {status}.[/]\n")
             else:
                 console.print(
-                    "[yellow]Submission failed -- registry may be unreachable. Check the registry URL.[/]\n"
+                    "[yellow]Submission failed -- registry may be unreachable. "
+                    "Check the registry URL.[/]\n"
                 )
         else:
             console.print("[dim]Not submitted.[/]\n")

@@ -46,17 +46,12 @@ caniollama check --ollama-url http://remote-host:11434
 
 ## Model Discovery
 
-Models are discovered via `GET /api/tags` from the Ollama API:
+Models are discovered via `GET /api/tags` from the Ollama API. For each model, the CLI reads
+its name and, if Ollama reports them, its quantization level and capabilities.
 
-```python
-async def discover_models(client: OllamaClient) -> list[DiscoveredModel]:
-    raw = await client.list_models()
-    return [
-        DiscoveredModel(name=m["name"], quantization=_guess_quantization(m))
-        for m in raw
-        if "name" in m
-    ]
-```
+When you run `caniollama check` without a model name, models whose reported capabilities don't
+include `completion`, such as embedding models, are skipped. If Ollama doesn't report a model's
+capabilities, the model is still tested.
 
 This works identically on all platforms since Ollama's API contract is platform-independent.
 
@@ -104,6 +99,7 @@ If you encounter platform-specific issues, please report them at https://github.
 
 GitHub Actions CI runs tests on:
 - Ubuntu latest (linux)
-- Python 3.10, 3.11, 3.12
+- Python 3.10 to 3.14 for the CLI
+- Python 3.11 to 3.14 for the registry
 
 Additional platform coverage (macOS, Windows) can be added to `.github/workflows/ci.yml` if needed.

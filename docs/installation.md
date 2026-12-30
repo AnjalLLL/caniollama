@@ -233,8 +233,11 @@ docker pull ghcr.io/anjallll/caniollama-registry:latest
 docker compose restart
 
 # Or specific version
-docker pull ghcr.io/anjallll/caniollama-registry:0.1.0
+docker pull ghcr.io/anjallll/caniollama-registry:0.1.9
 ```
+
+Image tags are release versions without the leading `v`. See the
+[published tags](https://github.com/AnjalLLL/caniollama/pkgs/container/caniollama-registry) to pick one.
 
 ## Uninstalling
 

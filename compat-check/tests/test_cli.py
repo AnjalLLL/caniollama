@@ -96,13 +96,16 @@ def test_check_still_scores_cases_after_load_error(error):
         (["--submit"], "", 201, MODELS, "Submitted."),
         (["--submit"], "", 200, MODELS, "Submitted."),
         ([], "y\ny\n", 201, MODELS, "Submitted."),
+        ([], "yes\nno\n", 201, MODELS[:1], "Not submitted."),
+        pytest.param([], "", 201, [], "Not submitted.", id="eof"),
+        pytest.param([], "yes\n", 201, MODELS[:1], "Not submitted.", id="eof-after-yes"),
         ([], "\n\n", 201, [], "Not submitted."),
         (["--submit"], "", 503, MODELS, "Submission failed"),
     ],
 )
 def test_check_submission_consent(flags, answers, response, submitted, message):
     with respx.mock(assert_all_called=False) as router:
-        mock_ollama(router, MODELS)
+        chat = mock_ollama(router, MODELS)
         registry = router.post(f"{REGISTRY_URL}/submissions").respond(response)
         version = router.get(f"{REGISTRY_URL}/version").respond(
             json={"current_suite_version": SUITE_VERSION}
@@ -114,6 +117,8 @@ def test_check_submission_consent(flags, answers, response, submitted, message):
         )
 
     assert result.exit_code == 0, result.output
+    assert {json.loads(call.request.content)["model"] for call in chat.calls} == set(MODELS)
+    assert result.output.count("cases passed.") == len(MODELS)
     assert message in result.output
     assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == submitted
     # Asked at most once, and only after something was submitted.

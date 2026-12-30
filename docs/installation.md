@@ -20,6 +20,8 @@ Before timing the first case, `check` asks Ollama to load each model. It waits u
 
 These commands download and run the latest version automatically.
 
+For scripts and CI, use `uvx caniollama check --no-submit` to skip the prompt and keep results local. If the prompt reaches the end of input (EOF), the CLI treats it as “no” for that model and continues with any remaining models.
+
 ### Permanent Installation
 
 If you plan to use `caniollama` regularly:
@@ -185,7 +187,7 @@ curl http://localhost:8000/models/qwen2.5-coder:7b
 **Error:** `Submission failed -- registry may be unreachable.`
 
 **Solutions:**
-1. Run without submission: `caniollama check` (no `--submit` flag)
+1. Run without submission: `caniollama check --no-submit`
 2. Check registry URL: `echo $CANIOLLAMA_REGISTRY_URL`
 3. Verify registry is running: `curl https://registry.caniollama.ghimireanjal.com.np/`
 

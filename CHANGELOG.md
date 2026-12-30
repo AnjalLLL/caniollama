@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.1.10] - 2026-12-30
 ### Added
 - `GET /models/{model_name}` now returns outcome counts alongside each test case's pass rate.
 
@@ -88,7 +90,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Fixed test suite v1.0.0: single tool, 5-tool selection, no-tool control, multi-turn tool result
 - Opt-in, metadata-only submission to the registry
 
-[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.9...HEAD
+[Unreleased]: https://github.com/AnjalLLL/caniollama/compare/v0.1.10...HEAD
+[0.1.10]: https://github.com/AnjalLLL/caniollama/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/AnjalLLL/caniollama/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/AnjalLLL/caniollama/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/AnjalLLL/caniollama/compare/v0.1.6...v0.1.7

@@ -35,8 +35,11 @@ def prompt_for_submission_consent(console: Console | None = None) -> bool:
         "version, suite version, OS, and pass/fail per test case.\n"
         "[dim]Prompts and model output are never sent. See https://anjallll.github.io/caniollama/privacy/[/]\n"
     )
-    answer = console.input("Submit? [y/N] ").strip().lower()
-    return answer in ("y", "yes")
+    try:
+        answer = console.input("Submit? [y/N] ")
+    except EOFError:
+        return False
+    return answer.strip().lower() in ("y", "yes")
 
 
 async def submit_result(report: RunReport, base_url: str | None = None) -> int | None:

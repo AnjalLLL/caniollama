@@ -155,6 +155,8 @@ async def _check_async(
         should_submit = submit_flag
         if should_submit is None:
             should_submit = prompt_for_submission_consent(console)
+            # Let asyncio deliver cancellation requested by Ctrl+C during blocking input.
+            await asyncio.sleep(0)
 
         if should_submit:
             status = await submit_result(report, base_url=registry_url)

@@ -5,6 +5,8 @@ from typing import NamedTuple
 
 from pydantic import BaseModel
 
+from compat_registry.schemas.submission import CaseOutcome
+
 
 class ReportGroup(NamedTuple):
     """How many reports share a model, quantization and suite version."""
@@ -26,6 +28,7 @@ class CasePassRate(BaseModel):
     case_id: str
     pass_rate: float
     total_reports: int
+    outcomes: dict[CaseOutcome, int]
 
 
 class ModelCompatSummary(BaseModel):

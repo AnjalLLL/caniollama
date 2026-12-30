@@ -94,6 +94,7 @@ def test_check_still_scores_cases_after_load_error(error):
     [
         (["--no-submit"], "", 201, [], "Not submitted."),
         (["--submit"], "", 201, MODELS, "Submitted."),
+        (["--submit"], "", 200, MODELS, "Submitted."),
         ([], "y\ny\n", 201, MODELS, "Submitted."),
         ([], "\n\n", 201, [], "Not submitted."),
         (["--submit"], "", 503, MODELS, "Submission failed"),
@@ -116,8 +117,61 @@ def test_check_submission_consent(flags, answers, response, submitted, message):
     assert message in result.output
     assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == submitted
     # Asked at most once, and only after something was submitted.
-    assert version.call_count == (1 if response == 201 and submitted else 0)
+    assert version.call_count == (1 if response in (200, 201) and submitted else 0)
     assert "Upgrade caniollama" not in result.output
+
+
+@pytest.mark.parametrize(
+    ("reply", "message"),
+    [
+        (httpx.Response(429), "try again in a minute"),
+        (httpx.Response(422), "HTTP 422"),
+        (httpx.Response(503), "HTTP 503"),
+        (httpx.ConnectError("no route"), "registry may be unreachable"),
+        (httpx.ReadTimeout(""), "registry may be unreachable"),
+    ],
+)
+def test_check_reports_submission_failure_without_changing_exit_code(reply, message):
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        registry = router.post(f"{REGISTRY_URL}/submissions").mock(side_effect=[reply])
+        version = router.get(f"{REGISTRY_URL}/version").respond(200)
+        result = runner.invoke(
+            app,
+            [
+                "check",
+                MODELS[0],
+                "--ollama-url",
+                OLLAMA_URL,
+                "--registry-url",
+                REGISTRY_URL,
+                "--submit",
+            ],
+        )
+    assert result.exit_code == 0, result.output
+    assert message in result.output
+    assert registry.call_count == 1
+    assert not version.called
+    assert "Submitted." not in result.output
+
+
+def test_check_continues_after_a_failed_submission():
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        registry = router.post(f"{REGISTRY_URL}/submissions").mock(
+            side_effect=[httpx.Response(429), httpx.Response(201)]
+        )
+        version = router.get(f"{REGISTRY_URL}/version").respond(
+            json={"current_suite_version": SUITE_VERSION}
+        )
+        result = runner.invoke(
+            app, ["check", "--ollama-url", OLLAMA_URL, "--registry-url", REGISTRY_URL, "--submit"]
+        )
+    assert result.exit_code == 0, result.output
+    assert "HTTP 429" in result.output
+    assert result.output.count("Submitted.") == 1
+    assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == MODELS
+    assert version.call_count == 1
 
 
 @pytest.mark.parametrize(

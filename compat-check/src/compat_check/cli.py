@@ -155,8 +155,8 @@ async def _check_async(
             should_submit = prompt_for_submission_consent(console)
 
         if should_submit:
-            ok = await submit_result(report, base_url=registry_url)
-            if ok:
+            status = await submit_result(report, base_url=registry_url)
+            if status in (200, 201):
                 console.print("[green]Submitted. Thanks for contributing to the registry![/]\n")
                 if not checked_suite_version:
                     checked_suite_version = True
@@ -166,6 +166,10 @@ async def _check_async(
                             f"[yellow]Your test suite ({SUITE_VERSION}) is older than the "
                             f"registry's ({current}).\nUpgrade caniollama to use it.[/]\n"
                         )
+            elif status == 429:
+                console.print("[yellow]Submission failed -- HTTP 429; try again in a minute.[/]\n")
+            elif status is not None:
+                console.print(f"[yellow]Submission failed -- registry returned HTTP {status}.[/]\n")
             else:
                 console.print("[yellow]Submission failed -- registry may be unreachable.[/]\n")
         else:

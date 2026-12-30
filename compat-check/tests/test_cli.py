@@ -25,9 +25,19 @@ def test_version_flag_matches_version_command():
     assert flag.stdout == command.stdout
 
 
-def test_check_fails_cleanly_when_ollama_unreachable():
-    result = runner.invoke(app, ["check", "--ollama-url", "http://127.0.0.1:1"])
-    assert result.exit_code == 1
+def test_check_fails_cleanly_when_ollama_unreachable() -> None:
+    with respx.mock as router:
+        version = router.get(f"{OLLAMA_URL}/api/version").mock(
+            side_effect=httpx.ConnectError("no route")
+        )
+        result = runner.invoke(app, ["check", "--ollama-url", OLLAMA_URL])
+
+    assert version.called
+    assert result.exit_code == 1, result.output
+    assert f"Could not reach Ollama at {OLLAMA_URL}" in result.output
+    assert "no route" in result.output
+    assert "ollama serve" in result.output
+    assert "--ollama-url" in result.output
 
 
 OLLAMA_URL = "http://ollama.test"
@@ -220,6 +230,7 @@ def test_check_exits_cleanly_with_no_pulled_models():
 
     assert result.exit_code == 0, result.output
     assert "No locally pulled models found" in result.output
+    assert "ollama pull qwen2.5:3b-instruct" in result.output
     assert not chat.called
     assert not registry.called
 

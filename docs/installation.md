@@ -173,12 +173,18 @@ curl http://localhost:8000/models/qwen2.5-coder:7b
 
 ### Ollama Not Found
 
-**Error:** `Could not connect to Ollama`
+**Error:** `Could not reach Ollama`
 
 **Solutions:**
-1. Verify Ollama is running: `ollama list`
-2. Check Ollama URL: `echo $OLLAMA_BASE_URL`
-3. Try: `export OLLAMA_BASE_URL="http://127.0.0.1:11434"`
+1. Start Ollama with `ollama serve` if the server is not running.
+2. Verify Ollama is running: `ollama list`
+3. For a different server, pass its URL with `caniollama check --ollama-url <url>` or set `OLLAMA_BASE_URL`.
+
+### No Local Models
+
+**Message:** `No locally pulled models found.`
+
+Pull a model, for example `ollama pull qwen2.5:3b-instruct`, then run `caniollama check` again.
 
 ### Registry Unreachable
 

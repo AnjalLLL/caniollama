@@ -93,6 +93,7 @@ async def _check_async(
         ollama_version = await discover_ollama_version(client)
     except Exception as exc:
         console.print(f"[bold red]Could not reach Ollama at {ollama_url}: {exc}[/]")
+        console.print("Start Ollama with ollama serve, or pass the server URL with --ollama-url.")
         raise typer.Exit(code=1) from exc
 
     targets: list[tuple[str, str | None]]
@@ -113,6 +114,7 @@ async def _check_async(
             raise typer.Exit(code=1) from exc
         if not discovered:
             console.print("[yellow]No locally pulled models found.[/]")
+            console.print("Pull a model first: ollama pull qwen2.5:3b-instruct")
             raise typer.Exit(code=0)
         targets = []
         for item in discovered:

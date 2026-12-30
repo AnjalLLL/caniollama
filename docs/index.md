@@ -8,12 +8,14 @@ uvx caniollama check qwen2.5-coder:7b   # one model
 uvx caniollama check --submit           # opt in to share results
 ```
 
-Each model gets one of four outcomes per case:
+Each model gets one of six outcomes per case:
 
 | Outcome | Meaning |
 |---|---|
 | ✅ Native | Uses the proper `tool_calls` field |
 | 🟡 Fallback | Emits tool JSON inside message content |
+| 🟡 Wrong tool | Calls only other tools, or repeats a call after its result |
+| 🟡 No tool call | Answers in plain text where a tool call was expected |
 | ❌ Rejected | Backend refuses the `tools` parameter |
 | ⚠️ Error | Timeout or other failure |
 

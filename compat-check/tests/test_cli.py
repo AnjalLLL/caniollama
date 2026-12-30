@@ -280,3 +280,23 @@ def test_check_shows_timeout_limit_in_results_table(detail):
     assert "error / timeout" in result.output
     assert "timed out (limit: 0.05 s; see --timeout)" in result.output
     assert "0/4 cases passed" in result.output
+
+
+def test_bad_registry_url_preserves_local_result():
+    with respx.mock(assert_all_called=False) as router:
+        mock_ollama(router, MODELS)
+        result = runner.invoke(
+            app,
+            [
+                "check",
+                MODELS[0],
+                "--ollama-url",
+                OLLAMA_URL,
+                "--submit",
+                "--registry-url",
+                "http://localhost:abc",
+            ],
+        )
+    assert result.exit_code == 0
+    assert "Submission failed" in result.output
+    assert "registry URL" in result.output

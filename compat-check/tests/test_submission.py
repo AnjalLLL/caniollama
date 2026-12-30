@@ -84,3 +84,14 @@ async def test_submit_result_returns_none_on_network_error(monkeypatch, sample_r
 )
 def test_suite_versions_are_compared_numerically(local, current, older):
     assert submission.is_older_suite(local, current) is older
+
+
+@pytest.mark.asyncio
+async def test_invalid_registry_port_is_nonfatal(sample_run_report):
+    url = "http://localhost:abc"
+    assert await submission.submit_result(sample_run_report, base_url=url) is None
+
+
+@pytest.mark.asyncio
+async def test_invalid_version_url_is_nonfatal():
+    assert await submission.fetch_registry_suite_version("http://localhost:abc") is None

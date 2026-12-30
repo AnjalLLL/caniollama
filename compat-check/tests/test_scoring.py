@@ -95,3 +95,48 @@ def test_control_case_still_passes_if_model_calls_tool_anyway():
 )
 def test_reply_to_a_tool_result_has_its_own_rules(message, expected):
     assert score_tool_result_response({"message": message}) == expected
+
+
+CALL = '{"name": "get_weather", "arguments": {"city": "Tokyo"}}'
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        CALL,
+        f"```json\n{CALL}\n```",
+        f"```\n{CALL}\n```",
+        f"```json {CALL}```",
+        f"I'll look that up.\n\n```json\n{CALL}\n```\nOne moment.",
+        f'```json\n{{"city": "Tokyo"}}\n```\n```json\n{CALL}\n```',
+        f"<tool_call>\n{CALL}\n</tool_call>",
+        f"<tool_call>{CALL}",
+        f"Let me check.\n<tool_call>{CALL}</tool_call>",
+        f"<tool_call>\n```json\n{CALL}\n```\n</tool_call>",
+    ],
+)
+def test_wrapped_tool_call_scores_fallback_in_every_case(content):
+    response = {"message": {"role": "assistant", "content": content}}
+    assert score_response(BASIC_CASE, response) == CaseOutcome.JSON_IN_CONTENT_FALLBACK
+    assert score_response(CONTROL_CASE, response) == CaseOutcome.JSON_IN_CONTENT_FALLBACK
+    assert score_tool_result_response(response) == CaseOutcome.JSON_IN_CONTENT_FALLBACK
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        f"Sure! {CALL}",
+        '{"name": "get_weather", "parameters": {"city": "Tokyo"}}',
+        '```json\n{"name": "get_weather", "parameters": {"city": "Tokyo"}}\n```',
+        '```json\n{"city": "Oslo", "condition": "cloudy", "temp_c": 8}\n```',
+        '```json\n{"name": "Oslo", "temp_c": 8}\n```',
+        "```python\nget_weather(city='Tokyo')\n```",
+        "The <tool_call> tag wraps a call.",
+        "```json\n{broken\n```",
+    ],
+)
+def test_other_json_and_code_is_a_normal_answer(content):
+    response = {"message": {"role": "assistant", "content": content}}
+    assert score_response(BASIC_CASE, response) == CaseOutcome.NO_TOOL_CALL
+    assert score_response(CONTROL_CASE, response) == CaseOutcome.STRUCTURED_PASS
+    assert score_tool_result_response(response) == CaseOutcome.STRUCTURED_PASS

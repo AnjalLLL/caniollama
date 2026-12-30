@@ -7,8 +7,8 @@
 - Ollama version
 - Test suite version
 - Coarse OS (`linux` / `macos` / `windows` / `other`)
-- Pass/fail outcome per test case (one of: structured pass, JSON-in-content
-  fallback, rejected by backend, error/timeout)
+- Outcome per test case (one of: structured pass, JSON-in-content fallback,
+  wrong tool, no tool call, rejected by backend, error/timeout)
 - Timestamp
 
 After a successful submission, the CLI also asks the registry once per run for its

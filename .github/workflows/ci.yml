@@ -51,6 +51,27 @@ jobs:
         run: |
           uv run pytest --cov=src --cov-report=term --cov-report=markdown-append:$GITHUB_STEP_SUMMARY
 
+  cli-platforms:
+    name: compat-check (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    defaults:
+      run:
+        working-directory: compat-check
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --all-extras --dev
+      - run: uv run pytest
+      - run: uv run caniollama --version
+      - run: uv run caniollama check --help
+
   e2e:
     name: Cross-package schema test
     runs-on: ubuntu-latest

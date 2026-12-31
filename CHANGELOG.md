@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- Landing page: narrow grid columns to `minmax(0, 1fr)` so code blocks scroll inside their own box instead of widening the page on very small screens.
 
 ## [0.1.11] - 2026-12-30
 ### Added

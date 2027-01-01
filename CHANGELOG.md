@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Landing page: the registry lookup now shows how each test case's reports split across outcomes, for example `33%  (1 structured pass, 2 json fallback)`. Older registries without outcome counts keep showing just the pass rate.
 
 ## [0.1.11] - 2026-12-30
 ### Added

@@ -315,6 +315,30 @@ docker run -p 8000:8000 ghcr.io/anjallll/caniollama-registry:latest
     document.getElementById("reg-url").textContent = base;
   }).catch(function () { /* registry can't be reached: keep self-host steps */ });
 
+  var outcomeNames = {
+    structured_pass: "structured pass",
+    json_fallback: "json fallback",
+    wrong_tool: "wrong tool",
+    no_tool_call: "no tool call",
+    rejected: "rejected",
+    error: "error"
+  };
+
+  function formatOutcomes(outcomes) {
+    if (!outcomes || typeof outcomes !== "object" || Array.isArray(outcomes)) return "";
+    var counts = Object.keys(outcomes).filter(function (key) {
+      return typeof outcomes[key] === "number" && outcomes[key] > 0;
+    });
+    if (!counts.length) return "";
+    counts.sort(function (a, b) {
+      var ai = Object.keys(outcomeNames).indexOf(a), bi = Object.keys(outcomeNames).indexOf(b);
+      return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+    });
+    return "  (" + counts.map(function (key) {
+      return outcomes[key] + " " + (outcomeNames[key] || key.replace(/_/g, " "));
+    }).join(", ") + ")";
+  }
+
   document.getElementById("lookup").addEventListener("submit", function (e) {
     e.preventDefault();
     var name = document.getElementById("model").value.trim();
@@ -330,7 +354,7 @@ docker run -p 8000:8000 ghcr.io/anjallll/caniollama-registry:latest
     }).then(function (d) {
       out.textContent = d.model_name + " · suite " + d.suite_version + " · " + d.total_reports + " report(s)\n" +
         d.pass_rate_by_case.map(function (c) {
-          return c.case_id.padEnd(26) + Math.round(c.pass_rate * 100) + "%";
+          return c.case_id.padEnd(26) + Math.round(c.pass_rate * 100) + "%" + formatOutcomes(c.outcomes);
         }).join("\n");
     }).catch(function (err) { out.textContent = err.message; });
   });

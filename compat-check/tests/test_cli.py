@@ -337,6 +337,26 @@ def test_check_exits_cleanly_when_ollama_cannot_list_models():
     assert "Traceback" not in result.output
 
 
+@pytest.mark.parametrize("payload", [[], {"models": None}, {"models": [None]}])
+@pytest.mark.parametrize("explicit_model", [False, True])
+def test_check_handles_invalid_model_list(payload, explicit_model):
+    with respx.mock as router:
+        router.get(f"{OLLAMA_URL}/api/version").respond(json={"version": "0.6.2"})
+        router.get(f"{OLLAMA_URL}/api/tags").respond(json=payload)
+        router.post(f"{OLLAMA_URL}/api/generate").respond(json={"done": True})
+        router.post(f"{OLLAMA_URL}/api/chat").respond(
+            json={"message": {"role": "assistant", "content": "ok"}}
+        )
+        args = [MODELS[0]] if explicit_model else []
+        result = runner.invoke(app, ["check", *args, "--ollama-url", OLLAMA_URL, "--no-submit"])
+    if explicit_model:
+        assert result.exit_code == 0, result.output
+    else:
+        assert result.exit_code == 1, result.output
+        assert "Could not list Ollama models" in result.output
+    assert "Traceback" not in result.output
+
+
 @pytest.mark.parametrize("detail", ["", "slow response " * 20])
 def test_check_shows_timeout_limit_in_results_table(detail):
     with respx.mock as router:

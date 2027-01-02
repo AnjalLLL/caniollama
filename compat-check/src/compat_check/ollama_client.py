@@ -39,7 +39,20 @@ class OllamaClient:
         async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:
             resp = await client.get("/api/tags")
             resp.raise_for_status()
-            return resp.json().get("models", [])
+            try:
+                body = resp.json()
+            except ValueError as exc:
+                raise OllamaError("Ollama model list contained invalid JSON") from exc
+            if not isinstance(body, dict) or not isinstance(body.get("models", []), list):
+                raise OllamaError("Ollama model list must contain a models array")
+            models = body.get("models", [])
+            if any(
+                not isinstance(model, dict)
+                or (model.get("details") is not None and not isinstance(model["details"], dict))
+                for model in models
+            ):
+                raise OllamaError("Ollama model list entries must be objects with valid details")
+            return models
 
     async def version(self) -> str:
         async with httpx.AsyncClient(base_url=self.base_url, timeout=self.timeout) as client:

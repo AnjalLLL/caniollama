@@ -30,8 +30,12 @@ repos' release cycles stay fully decoupled.
 | `ollama_version` | string | From `GET /api/version` on the local Ollama instance |
 | `suite_version` | string | The `caniollama` test-suite version that produced this result |
 | `os` | string | One of `linux`, `macos`, `windows`, `other` (`other` for systems the CLI does not recognise) |
-| `case_results` | object | `case_id -> outcome`, see below; at most 50 cases, IDs up to 100 characters |
+| `case_results` | object | `case_id -> outcome`, see below; 1 to 50 cases, IDs up to 100 characters |
 | `timestamp` | ISO 8601 datetime | UTC; assumed to be UTC if no offset is given |
+
+`POST /submissions` returns HTTP 422 if there are no case results or if the
+timestamp is more than 24 hours ahead of the registry clock. These checks
+apply only to new submissions. The registry can still read older records.
 
 ## Outcome values
 

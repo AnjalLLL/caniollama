@@ -6,9 +6,10 @@ import inspect
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from compat_check import submission
-from compat_check.models import SubmissionPayload
+from compat_check.models import RunReport, SubmissionPayload
 from compat_check.suite.cases import CASES
 
 
@@ -44,6 +45,12 @@ def test_submission_module_never_imports_case_prompts():
         assert token not in code_only, (
             f"submission.py references '{token}' in executable code -- privacy violation risk"
         )
+
+
+def test_empty_report_cannot_be_submitted(sample_run_report: RunReport) -> None:
+    sample_run_report.results = []
+    with pytest.raises(ValidationError, match="case_results"):
+        sample_run_report.to_submission_payload()
 
 
 def test_to_submission_payload_only_carries_outcomes(sample_run_report):

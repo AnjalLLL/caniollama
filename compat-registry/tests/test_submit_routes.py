@@ -1,4 +1,8 @@
+from datetime import UTC, datetime
+from unittest.mock import patch
+
 import pytest
+from httpx import AsyncClient
 from pydantic import ValidationError
 
 from compat_registry.config import settings
@@ -135,14 +139,42 @@ async def test_timestamps_with_and_without_timezone_can_be_mixed(client):
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "case_results",
-    [{f"case_{i}": "error" for i in range(51)}, {"x" * 101: "error"}],
+    [{}, {f"case_{i}": "error" for i in range(51)}, {"x" * 101: "error"}],
 )
-async def test_oversized_case_results_are_rejected_but_stay_readable(client, case_results):
+async def test_invalid_case_results_are_rejected_but_stay_readable(
+    client: AsyncClient, case_results: dict[str, str]
+) -> None:
     body = {**SAMPLE_SUBMISSION, "case_results": case_results}
     async with client as c:
         resp = await c.post("/submissions", json=body)
     assert resp.status_code == 422
-    assert SubmissionRecord(id="stored-before-limit", **body).case_results
+    assert SubmissionRecord(id="stored-before-limit", **body).case_results == case_results
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("timestamp", "status"),
+    [
+        ("2027-01-02T14:00:00+02:00", 201),
+        ("2027-01-02T12:00:01", 422),
+        ("2999-01-01T00:00:00Z", 422),
+    ],
+)
+async def test_submit_allows_one_day_of_clock_skew(
+    client: AsyncClient, timestamp: str, status: int
+) -> None:
+    body = {**SAMPLE_SUBMISSION, "timestamp": timestamp}
+    with patch("compat_registry.schemas.submission.datetime") as clock:
+        clock.now.return_value = datetime(2027, 1, 1, 12, tzinfo=UTC)
+        async with client as c:
+            resp = await c.post("/submissions", json=body)
+    assert resp.status_code == status
+
+
+def test_stored_future_timestamp_stays_readable() -> None:
+    body = {**SAMPLE_SUBMISSION, "timestamp": "2999-01-01T00:00:00"}
+    record = SubmissionRecord(id="stored-before-limit", **body)
+    assert record.timestamp == datetime(2999, 1, 1, tzinfo=UTC)
 
 
 @pytest.mark.asyncio

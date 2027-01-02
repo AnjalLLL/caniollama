@@ -66,5 +66,5 @@ class SubmissionPayload(BaseModel):
     ollama_version: str
     suite_version: str
     os: str
-    case_results: dict[str, CaseOutcome]
+    case_results: dict[str, CaseOutcome] = Field(min_length=1)
     timestamp: datetime

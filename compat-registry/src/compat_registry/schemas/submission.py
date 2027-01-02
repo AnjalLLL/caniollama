@@ -4,7 +4,7 @@ see docs/registry/data-format.md at the repo root, which is the actual source of
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Annotated
 
@@ -27,13 +27,13 @@ class CaseOutcome(str, Enum):
     TIMEOUT_OR_ERROR = "error"
 
 
-class SubmissionIn(BaseModel):
+class _Submission(BaseModel):
     model_name: str = Field(min_length=1, max_length=200)
     model_quantization: str | None = Field(default=None, max_length=50)
     ollama_version: str = Field(min_length=1, max_length=50)
     suite_version: str = Field(min_length=1, max_length=50)
-    os: OsName
-    case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(max_length=50)
+    os: str
+    case_results: dict[str, CaseOutcome]
     timestamp: datetime
 
     @field_validator("timestamp")
@@ -43,9 +43,20 @@ class SubmissionIn(BaseModel):
         return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-class SubmissionRecord(SubmissionIn):
+class SubmissionIn(_Submission):
+    # Apply intake limits only to new reports so older records stay readable.
+    os: OsName
+    case_results: dict[Annotated[str, Field(max_length=100)], CaseOutcome] = Field(
+        min_length=1, max_length=50
+    )
+
+    @field_validator("timestamp")
+    @classmethod
+    def _check_clock_skew(cls, value: datetime) -> datetime:
+        if value > datetime.now(UTC) + timedelta(days=1):
+            raise ValueError("timestamp cannot be more than one day in the future")
+        return value
+
+
+class SubmissionRecord(_Submission):
     id: str
-    # No size limits here: records stored before the limits existed must stay readable.
-    case_results: dict[str, CaseOutcome]
-    # Records stored before `os` was validated can hold any short string.
-    os: str  # type: ignore[assignment]

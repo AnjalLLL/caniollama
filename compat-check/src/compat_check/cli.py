@@ -11,7 +11,7 @@ from compat_check import __version__
 from compat_check.config import settings
 from compat_check.discovery import current_os, discover_models, discover_ollama_version
 from compat_check.models import RunReport
-from compat_check.ollama_client import OllamaClient, OllamaModelNotFound
+from compat_check.ollama_client import OllamaClient, OllamaError, OllamaModelNotFound
 from compat_check.report import render_report
 from compat_check.submission import (
     fetch_registry_suite_version,
@@ -106,7 +106,7 @@ async def _check_async(
     if models:
         try:
             discovered = await discover_models(client)
-        except (httpx.HTTPError, ValueError):
+        except (httpx.HTTPError, OllamaError, ValueError):
             discovered = []
         tags = {item.name: item.quantization for item in discovered}
         targets = []
@@ -121,7 +121,7 @@ async def _check_async(
     else:
         try:
             discovered = await discover_models(client)
-        except (httpx.HTTPError, ValueError) as exc:
+        except (httpx.HTTPError, OllamaError, ValueError) as exc:
             console.print(f"[bold red]Could not list Ollama models at {ollama_url}: {exc}[/]")
             raise typer.Exit(code=1) from exc
         if not discovered:

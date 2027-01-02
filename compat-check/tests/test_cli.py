@@ -195,6 +195,33 @@ def test_check_reports_submission_failure_without_changing_exit_code(reply, mess
     assert "Submitted." not in result.output
 
 
+def test_check_submits_named_models_with_explicit_tags():
+    names = ["llama3.2", "qwen:7b", "localhost:5000/team/model"]
+    with respx.mock as router:
+        mock_ollama(router, MODELS)
+        registry = router.post(f"{REGISTRY_URL}/submissions").respond(201)
+        router.get(f"{REGISTRY_URL}/version").respond(json={"current_suite_version": SUITE_VERSION})
+        result = runner.invoke(
+            app,
+            [
+                "check",
+                *names,
+                "--ollama-url",
+                OLLAMA_URL,
+                "--registry-url",
+                REGISTRY_URL,
+                "--submit",
+            ],
+        )
+
+    assert result.exit_code == 0, result.output
+    assert [json.loads(call.request.content)["model_name"] for call in registry.calls] == [
+        "llama3.2:latest",
+        "qwen:7b",
+        "localhost:5000/team/model:latest",
+    ]
+
+
 def test_check_continues_after_a_failed_submission():
     with respx.mock(assert_all_called=False) as router:
         mock_ollama(router, MODELS)
@@ -293,7 +320,7 @@ def test_check_named_models_once_in_order(missing):
     if missing:
         assert "ollama pull absent" in result.output
         expected.append(("load", "absent"))
-    assert events == [*expected, ("load", "llama3.2"), ("report", "llama3.2")]
+    assert events == [*expected, ("load", "llama3.2"), ("report", "llama3.2:latest")]
 
 
 @pytest.mark.parametrize("args", [["llama3.3"], []])

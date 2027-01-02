@@ -165,6 +165,9 @@ async def test_check_honors_cancellation_during_consent(answer: str | None) -> N
     ("reply", "message"),
     [
         (httpx.Response(429), "try again in a minute"),
+        (httpx.Response(429, headers={"Retry-After": "12"}), "try again in 12 seconds."),
+        (httpx.Response(429, headers={"Retry-After": "soon"}), "try again in a minute"),
+        (httpx.Response(429, headers={"Retry-After": "Wed, 21 Oct 2015 07:28:00 GMT"}), "try again in a minute"),
         (httpx.Response(422), "HTTP 422"),
         (httpx.Response(503), "HTTP 503"),
         (httpx.ConnectError("no route"), "registry may be unreachable"),

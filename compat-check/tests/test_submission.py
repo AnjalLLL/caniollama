@@ -3,6 +3,7 @@ carry free text long enough to be a prompt or a model output, and that
 submission never touches case content."""
 
 import inspect
+from typing import ClassVar
 
 import httpx
 import pytest
@@ -95,3 +96,45 @@ async def test_invalid_registry_port_is_nonfatal(sample_run_report):
 @pytest.mark.asyncio
 async def test_invalid_version_url_is_nonfatal():
     assert await submission.fetch_registry_suite_version("http://localhost:abc") is None
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("12", 12),
+        (" 0 ", 0),
+        ("120", 120),
+        (None, None),
+        ("", None),
+        ("soon", None),
+        ("-5", None),
+        ("1.5", None),
+        ("Wed, 21 Oct 2015 07:28:00 GMT", None),
+    ],
+)
+def test_parse_retry_after_seconds(value, expected):
+    assert submission.parse_retry_after_seconds(value) == expected
+
+
+@pytest.mark.asyncio
+async def test_submit_result_passes_retry_after_header(monkeypatch, sample_run_report):
+    class _Resp:
+        status_code: ClassVar[int] = 429
+        headers: ClassVar[dict[str, str]] = {"retry-after": "12"}
+
+        def json(self):
+            return {}
+
+    class _Client:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, *args, **kwargs):
+            return _Resp()
+
+    monkeypatch.setattr(httpx, "AsyncClient", lambda *args, **kwargs: _Client())
+    result = await submission.submit_result(sample_run_report, base_url="http://registry.invalid")
+    assert result == (429, "12")

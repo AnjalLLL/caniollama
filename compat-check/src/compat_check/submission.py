@@ -42,8 +42,22 @@ def prompt_for_submission_consent(console: Console | None = None) -> bool:
     return answer.strip().lower() in ("y", "yes")
 
 
-async def submit_result(report: RunReport, base_url: str | None = None) -> int | None:
-    """Return the HTTP status code, or None if no response could be obtained.
+def parse_retry_after_seconds(value: str | None) -> int | None:
+    """Return a whole-number Retry-After delay in seconds, or None if absent/invalid.
+
+    HTTP-date Retry-After values are deliberately treated as invalid: the CLI only
+    renders whole seconds and never waits or retries on its own.
+    """
+    if value is None:
+        return None
+    text = value.strip()
+    if not re.fullmatch(r"[0-9]{1,9}", text):
+        return None
+    return int(text)
+
+
+async def submit_result(report: RunReport, base_url: str | None = None) -> tuple[int, str | None] | None:
+    """Return the HTTP status code and Retry-After header, or None if no response.
     Network failure must never crash a local run."""
 
     payload = report.to_submission_payload()
@@ -52,7 +66,7 @@ async def submit_result(report: RunReport, base_url: str | None = None) -> int |
     try:
         async with httpx.AsyncClient(timeout=settings.submit_timeout_seconds) as client:
             resp = await client.post(url, json=payload.model_dump(mode="json"))
-            return resp.status_code
+            return resp.status_code, resp.headers.get("retry-after")
     except (httpx.RequestError, httpx.InvalidURL):
         return None
 

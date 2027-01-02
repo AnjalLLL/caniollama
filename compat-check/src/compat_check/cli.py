@@ -16,6 +16,7 @@ from compat_check.report import render_report
 from compat_check.submission import (
     fetch_registry_suite_version,
     is_older_suite,
+    parse_retry_after_seconds,
     prompt_for_submission_consent,
     submit_result,
 )
@@ -171,7 +172,11 @@ async def _check_async(
             await asyncio.sleep(0)
 
         if should_submit:
-            status = await submit_result(report, base_url=registry_url)
+            submission_response = await submit_result(report, base_url=registry_url)
+            if submission_response is None:
+                status, retry_after = None, None
+            else:
+                status, retry_after = submission_response
             if status in (200, 201):
                 console.print("[green]Submitted. Thanks for contributing to the registry![/]\n")
                 if not checked_suite_version:
@@ -183,7 +188,13 @@ async def _check_async(
                             f"registry's ({current}).\nUpgrade caniollama to use it.[/]\n"
                         )
             elif status == 429:
-                console.print("[yellow]Submission failed -- HTTP 429; try again in a minute.[/]\n")
+                seconds = parse_retry_after_seconds(retry_after)
+                if seconds is None:
+                    console.print("[yellow]Submission failed -- HTTP 429; try again in a minute.[/]\n")
+                else:
+                    console.print(
+                        f"[yellow]Submission failed -- HTTP 429; try again in {seconds} seconds.[/]\n"
+                    )
             elif status is not None:
                 console.print(f"[yellow]Submission failed -- registry returned HTTP {status}.[/]\n")
             else:

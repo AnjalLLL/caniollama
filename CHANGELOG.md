@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Registry: rate-limited submissions return a `Retry-After` header indicating how many seconds to wait.
+- CLI: `check --submit` now shows the wait time from `Retry-After` on HTTP 429 (for example `try again in 12 seconds.`), falling back to `try again in a minute` when the header is missing or invalid (#127).
 
 ## [0.1.11] - 2026-12-30
 ### Added

@@ -103,3 +103,71 @@ jobs:
             fi
           fi
           echo "OK"
+
+
+  registry-docker:
+    name: registry Docker image
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: pw
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image (no push)
+        uses: docker/build-push-action@v7
+        with:
+          context: ./compat-registry
+          file: ./compat-registry/Dockerfile
+          push: false
+          load: true
+          tags: registry-test:ci
+
+      - name: Start container
+        run: |
+          docker run -d --name registry --network host \
+            -e DATABASE_URL=postgresql://postgres:pw@localhost:5432/postgres \
+            -e COMPAT_REGISTRY_STORAGE_BACKEND=db \
+            registry-test:ci
+
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Check /models
+        run: curl -fsS http://localhost:8000/models
+
+      - name: Submit one report and read it back
+        run: |
+          set -e
+          cat > submission.json <<'EOF'
+          {
+            "model_name": "qwen2.5-coder:7b",
+            "model_quantization": "q4_K_M",
+            "ollama_version": "0.6.2",
+            "suite_version": "1.2.0",
+            "os": "linux",
+            "case_results": {
+              "single_tool_basic": "structured_pass",
+              "multi_tool_5x": "structured_pass",
+              "multiturn_tool_result": "json_fallback",
+              "no_tools_needed_control": "structured_pass"
+            },
+            "timestamp": "2027-01-02T14:40:00Z"
+          }
+          EOF
+          curl -fsS -X POST http://localhost:8000/submissions \
+            -H "Content-Type: application/json" --data-binary @submission.json
+          curl -fsS http://localhost:8000/models/qwen2.5-coder:7b | grep -q '"total_reports":1'
+
+      - name: Print container logs on failure
+        if: failure()
+        run: docker logs registry

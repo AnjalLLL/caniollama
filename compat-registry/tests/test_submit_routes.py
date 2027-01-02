@@ -164,6 +164,10 @@ async def test_rate_limit_client_ip(client, monkeypatch, trusted, header, expect
                 headers={"X-Forwarded-For": header.format(i=i)},
             )
     assert resp.status_code == expected
+    if expected == 429:
+        assert 1 <= int(resp.headers["Retry-After"]) <= 60
+    else:
+        assert "Retry-After" not in resp.headers
 
 
 @pytest.mark.asyncio

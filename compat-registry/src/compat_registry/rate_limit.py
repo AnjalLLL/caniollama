@@ -7,6 +7,7 @@ processes/instances.
 
 from __future__ import annotations
 
+import math
 import time
 from collections import defaultdict, deque
 
@@ -29,7 +30,12 @@ class RateLimiter:
             hits.popleft()
 
         if len(hits) >= self.max_per_minute:
-            raise HTTPException(status_code=429, detail="Too many submissions, slow down.")
+            retry_after = max(1, math.ceil(hits[0] - window_start)) if hits else 60
+            raise HTTPException(
+                status_code=429,
+                detail="Too many submissions, slow down.",
+                headers={"Retry-After": str(retry_after)},
+            )
 
         hits.append(now)
 

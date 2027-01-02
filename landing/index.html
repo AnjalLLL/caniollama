@@ -79,9 +79,9 @@ section{padding:72px 0}
 .eyebrow{font:500 13px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin:0 0 8px}
 h2{font:700 clamp(26px,4vw,36px)/1.2 var(--sans);margin:0 0 12px;letter-spacing:-.01em}
 .sub{color:var(--fg-muted);max-width:62ch;margin:0 0 36px}
-.grid{display:grid;gap:16px}
-@media(min-width:768px){.grid-2{grid-template-columns:repeat(2,1fr)}}
-@media(min-width:1024px){.grid-3{grid-template-columns:repeat(3,1fr)}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:768px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:22px}
 .card h3{display:flex;align-items:center;gap:10px;font:600 17px var(--sans);margin:0 0 8px}
 .card h3 svg{color:var(--accent)}
@@ -95,14 +95,14 @@ h2{font:700 clamp(26px,4vw,36px)/1.2 var(--sans);margin:0 0 12px;letter-spacing:
 .outcomes code{font-size:14px}
 
 /* flow */
-.flow{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
-@media(min-width:1024px){.flow{grid-template-columns:repeat(4,1fr)}}
+.flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;counter-reset:s}
+@media(min-width:1024px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .flow li{counter-increment:s;position:relative}
 .flow li::before{content:"0" counter(s);display:block;font:600 13px var(--mono);color:var(--accent);margin-bottom:6px}
 
 /* quick start */
-.steps{display:grid;gap:16px}
-@media(min-width:1024px){.steps{grid-template-columns:1fr 1fr}}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:1024px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .code{position:relative;background:#020617;border:1px solid var(--border);border-radius:var(--r);margin:10px 0 0}
 .code pre{margin:0;padding:16px 56px 16px 16px;overflow-x:auto;font-size:14px;line-height:1.7}
 .code .copy{position:absolute;top:4px;right:4px}

@@ -8,6 +8,8 @@ Create a new compatibility result. Open, no auth, rate-limited per IP
 (`COMPAT_REGISTRY_RATE_LIMIT_PER_MINUTE`, default 10/min).
 Body: see [data format](data-format.md). Returns `201` with the stored record (including its
 generated `id`), or `422` on schema validation failure, or `429` if rate-limited.
+A `429` response includes a `Retry-After` header giving the number of seconds to wait
+before retrying (rounded up to at least one second).
 
 ## `GET /models`
 Returns every model that has at least one submission, with quantizations seen, total

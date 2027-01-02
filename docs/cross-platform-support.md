@@ -97,9 +97,18 @@ If you encounter platform-specific issues, please report them at https://github.
 
 ## CI Testing
 
-GitHub Actions CI runs tests on:
-- Ubuntu latest (linux)
-- Python 3.10 to 3.14 for the CLI
-- Python 3.11 to 3.14 for the registry
+GitHub Actions runs the CLI tests on Ubuntu with Python 3.10 through 3.14
+and the registry tests on Ubuntu with Python 3.11 through 3.14.
 
-Additional platform coverage (macOS, Windows) can be added to `.github/workflows/ci.yml` if needed.
+On `windows-latest` (native Windows) and `macos-latest`, a separate job tests
+the CLI on Python 3.10 and 3.14 without the registry's PostgreSQL service.
+Each combination runs the following commands from `compat-check/`:
+
+```sh
+uv sync --all-extras --dev
+uv run pytest
+uv run caniollama --version
+uv run caniollama check --help
+```
+
+The last two commands exercise the installed entry point without running a model check.

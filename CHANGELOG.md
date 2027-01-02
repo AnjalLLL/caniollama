@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Landing page: the registry lookup now shows how each test case's reports split across outcomes, for example `33%  (1 structured pass, 2 json fallback)`. Older registries without outcome counts keep showing just the pass rate.
 
 ### Fixed
+- CLI: reports and submissions for untagged model names now use `:latest` so they match results from automatic discovery.
 - Landing page: narrow grid columns to `minmax(0, 1fr)` so code blocks scroll inside their own box instead of widening the page on very small screens.
 
 ### Added

@@ -102,7 +102,7 @@ async def _check_async(
         console.print("Start Ollama with ollama serve, or pass the server URL with --ollama-url.")
         raise typer.Exit(code=1) from exc
 
-    targets: list[tuple[str, str | None]]
+    targets: list[tuple[str, str, str | None]]
     if models:
         try:
             discovered = await discover_models(client)
@@ -117,7 +117,7 @@ async def _check_async(
             if match_name in seen:
                 continue
             seen.add(match_name)
-            targets.append((model, tags.get(model, tags.get(match_name))))
+            targets.append((model, match_name, tags.get(model, tags.get(match_name))))
     else:
         try:
             discovered = await discover_models(client)
@@ -135,13 +135,13 @@ async def _check_async(
                     "Skipping", item.name, "because it has no completion capability.", markup=False
                 )
                 continue
-            targets.append((item.name, item.quantization))
+            targets.append((item.name, item.name, item.quantization))
         if not targets:
             raise typer.Exit(code=0)
 
     any_missing = False
     checked_suite_version = False
-    for target_name, target_quantization in targets:
+    for target_name, report_name, target_quantization in targets:
         console.print(f"[dim]Loading {target_name}...[/]")
         try:
             await client.load_model(target_name)
@@ -155,7 +155,7 @@ async def _check_async(
             any_missing = True
             continue
         report = RunReport(
-            model_name=target_name,
+            model_name=report_name,
             model_quantization=target_quantization,
             ollama_version=ollama_version,
             suite_version=SUITE_VERSION,
